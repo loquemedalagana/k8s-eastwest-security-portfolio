@@ -1,0 +1,48 @@
+# rollback (b) remove default-deny only  2026-11-01 11:27:50
+networkpolicy.networking.k8s.io "00-default-deny-all" deleted from demo namespace
+NAME                            POD-SELECTOR   AGE
+10-allow-dns-egress             <none>         44m
+20-api-ingress-from-frontend    app=api        44m
+20-auth-ingress-from-frontend   app=auth       44m
+20-worker-ingress-from-api      app=worker     44m
+30-api-egress-to-worker         app=api        44m
+30-frontend-egress-to-core      app=frontend   44m
+# connection matrix  2026-11-01 11:27:53  cluster=kind-sec-lab
+# policies in demo:
+#   NAME                                                            POD-SELECTOR   AGE
+#   networkpolicy.networking.k8s.io/10-allow-dns-egress             <none>         44m
+#   networkpolicy.networking.k8s.io/20-api-ingress-from-frontend    app=api        44m
+#   networkpolicy.networking.k8s.io/20-auth-ingress-from-frontend   app=auth       44m
+#   networkpolicy.networking.k8s.io/20-worker-ingress-from-api      app=worker     44m
+#   networkpolicy.networking.k8s.io/30-api-egress-to-worker         app=api        44m
+#   networkpolicy.networking.k8s.io/30-frontend-egress-to-core      app=frontend   44m
+
+src\dst   frontend  auth      api       worker    egress    dns       
+frontend  -         OK        OK        BLOCKED   BLOCKED   OK        
+auth      BLOCKED   -         BLOCKED   BLOCKED   BLOCKED   OK        
+api       BLOCKED   BLOCKED   -         OK        BLOCKED   OK        
+worker    BLOCKED   BLOCKED   BLOCKED   -         BLOCKED   OK        
+
+# 범례: OK=응답 수신, BLOCKED=3s 내 응답 없음, *=최종 정책 기대값과 다름 (관찰 단계에서는 * 가 많이 뜨는 것이 정상)
+# 기대값(최종): frontend->auth OK, frontend->api OK, api->worker OK, 나머지 BLOCKED, egress 전부 BLOCKED, dns 전부 OK
+## restore
+networkpolicy.networking.k8s.io/00-default-deny-all created
+# connection matrix  2026-11-01 11:28:37  cluster=kind-sec-lab
+# policies in demo:
+#   NAME                                                            POD-SELECTOR   AGE
+#   networkpolicy.networking.k8s.io/00-default-deny-all             <none>         3s
+#   networkpolicy.networking.k8s.io/10-allow-dns-egress             <none>         45m
+#   networkpolicy.networking.k8s.io/20-api-ingress-from-frontend    app=api        45m
+#   networkpolicy.networking.k8s.io/20-auth-ingress-from-frontend   app=auth       45m
+#   networkpolicy.networking.k8s.io/20-worker-ingress-from-api      app=worker     45m
+#   networkpolicy.networking.k8s.io/30-api-egress-to-worker         app=api        45m
+#   networkpolicy.networking.k8s.io/30-frontend-egress-to-core      app=frontend   45m
+
+src\dst   frontend  auth      api       worker    egress    dns       
+frontend  -         OK        OK        BLOCKED   BLOCKED   OK        
+auth      BLOCKED   -         BLOCKED   BLOCKED   BLOCKED   OK        
+api       BLOCKED   BLOCKED   -         OK        BLOCKED   OK        
+worker    BLOCKED   BLOCKED   BLOCKED   -         BLOCKED   OK        
+
+# 범례: OK=응답 수신, BLOCKED=3s 내 응답 없음, *=최종 정책 기대값과 다름 (관찰 단계에서는 * 가 많이 뜨는 것이 정상)
+# 기대값(최종): frontend->auth OK, frontend->api OK, api->worker OK, 나머지 BLOCKED, egress 전부 BLOCKED, dns 전부 OK

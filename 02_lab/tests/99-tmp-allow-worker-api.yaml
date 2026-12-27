@@ -1,0 +1,21 @@
+# 10단계(롤백 실측) 전용 임시 정책 — manifests/ 에 넣지 않는다.
+# 차단된 경로 하나(worker→api)만 좁게 여는 "최소 허용". 받는 쪽 Ingress 와 보내는 쪽 Egress 둘 다 필요하다(2.3 핵심 2 와 같은 구조).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: 99-tmp-api-ingress-from-worker, namespace: demo }
+spec:
+  podSelector: { matchLabels: { app: api } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ podSelector: { matchLabels: { app: worker } } }]
+      ports: [{ protocol: TCP, port: 80 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: 99-tmp-worker-egress-to-api, namespace: demo }
+spec:
+  podSelector: { matchLabels: { app: worker } }
+  policyTypes: [Egress]
+  egress:
+    - to: [{ podSelector: { matchLabels: { app: api } } }]
+      ports: [{ protocol: TCP, port: 80 }]

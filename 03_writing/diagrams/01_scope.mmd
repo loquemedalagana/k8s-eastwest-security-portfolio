@@ -1,0 +1,21 @@
+%% 그림 1 — 1.1 하이브리드 가정 + 1.6 범위 — 같은 정책 정의가 두 클러스터에 적용되는 그림
+%% 실선 = 이 문서의 범위(클러스터 안 E-W, egress, 동일 매니페스트 적용), 점선 = 1.6 제외(VM 구간, North-South, 클러스터 간 연동)
+%% 노드 6개. 한글 설명은 캡션으로. 10/31 LR→TB (가로 5:1 → 세로 쌓기, A4 세로 PDF 대응)
+flowchart TB
+  REPO[policy repo - same manifests]
+  EDGE[perimeter FW / WAF]
+  subgraph onprem[On-prem DC]
+    K1[k8s cluster A]
+    VM[VM workloads]
+  end
+  subgraph cloud[Public cloud]
+    K2[k8s cluster B]
+  end
+  REPO -->|apply| K1
+  REPO -->|apply| K2
+  EDGE -.-> K1
+  EDGE -.-> K2
+  K1 <-.->|dedicated line| K2
+  K1 -.-> VM
+  classDef out stroke-dasharray: 5 5,color:#777,stroke:#999
+  class VM,EDGE out

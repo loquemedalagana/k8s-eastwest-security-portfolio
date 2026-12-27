@@ -1,0 +1,69 @@
+# platform traffic (readinessProbe under default-deny)  2026-11-01 11:03:12
+## pods
+NAME                        READY   STATUS    RESTARTS   AGE     IP             NODE                     NOMINATED NODE   READINESS GATES
+frontend-64bf668475-n4xnc   1/1     Running   0          2m27s   10.244.0.107   sec-lab-control-plane   <none>           <none>
+## readiness
+    Readiness:      http-get http://:80/ delay=0s timeout=1s period=5s #success=1 #failure=2
+  Ready                       True 
+  ContainersReady             True 
+  Warning  Unhealthy  2m27s  kubelet            spec.containers{web}: Readiness probe failed: Get "http://10.244.0.107:80/": dial tcp 10.244.0.107:80: connect: connection refused
+## flows to frontend (출발이 host 인 줄을 본다)
+invalid argument "demo/frontend" for "--to-pod" flag: filters --to-pod and --namespace cannot be combined
+## flows from reserved:host (identity 1)
+Nov  1 02:02:57.850: 10.244.0.103:44576 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK)
+Nov  1 02:02:57.851: 10.244.0.103:44576 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Nov  1 02:02:57.851: 10.244.0.103:44576 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+Nov  1 02:03:02.850: 10.244.0.103:60800 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) policy-verdict:L3-Only INGRESS ALLOWED (TCP Flags: SYN)
+Nov  1 02:03:02.850: 10.244.0.103:60800 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: SYN)
+Nov  1 02:03:02.850: 10.244.0.103:60800 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK)
+Nov  1 02:03:02.850: 10.244.0.103:60800 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Nov  1 02:03:02.850: 10.244.0.103:60800 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+Nov  1 02:03:02.850: 10.244.0.103:60800 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK)
+Nov  1 02:03:07.850: 10.244.0.103:60808 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) policy-verdict:L3-Only INGRESS ALLOWED (TCP Flags: SYN)
+Nov  1 02:03:07.850: 10.244.0.103:60808 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: SYN)
+Nov  1 02:03:07.850: 10.244.0.103:60808 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK)
+Nov  1 02:03:07.850: 10.244.0.103:60808 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Nov  1 02:03:07.851: 10.244.0.103:60808 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+Nov  1 02:03:07.851: 10.244.0.103:60808 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK)
+Nov  1 02:03:12.850: 10.244.0.103:50068 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) policy-verdict:L3-Only INGRESS ALLOWED (TCP Flags: SYN)
+Nov  1 02:03:12.850: 10.244.0.103:50068 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: SYN)
+Nov  1 02:03:12.850: 10.244.0.103:50068 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK)
+Nov  1 02:03:12.851: 10.244.0.103:50068 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Nov  1 02:03:12.851: 10.244.0.103:50068 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+## matrix (변화 없어야 함)
+# connection matrix  2026-11-01 11:03:13  cluster=kind-sec-lab
+# policies in demo:
+#   NAME                                                            POD-SELECTOR   AGE
+#   networkpolicy.networking.k8s.io/00-default-deny-all             <none>         19m
+#   networkpolicy.networking.k8s.io/10-allow-dns-egress             <none>         19m
+#   networkpolicy.networking.k8s.io/20-api-ingress-from-frontend    app=api        19m
+#   networkpolicy.networking.k8s.io/20-auth-ingress-from-frontend   app=auth       19m
+#   networkpolicy.networking.k8s.io/20-worker-ingress-from-api      app=worker     19m
+#   networkpolicy.networking.k8s.io/30-api-egress-to-worker         app=api        19m
+#   networkpolicy.networking.k8s.io/30-frontend-egress-to-core      app=frontend   19m
+
+src\dst   frontend  auth      api       worker    egress    dns       
+frontend  -         OK        OK        BLOCKED   BLOCKED   OK        
+auth      BLOCKED   -         BLOCKED   BLOCKED   BLOCKED   OK        
+api       BLOCKED   BLOCKED   -         OK        BLOCKED   OK        
+worker    BLOCKED   BLOCKED   BLOCKED   -         BLOCKED   OK        
+
+# 범례: OK=응답 수신, BLOCKED=3s 내 응답 없음, *=최종 정책 기대값과 다름 (관찰 단계에서는 * 가 많이 뜨는 것이 정상)
+# 기대값(최종): frontend->auth OK, frontend->api OK, api->worker OK, 나머지 BLOCKED, egress 전부 BLOCKED, dns 전부 OK
+
+## (보충) to-pod 단독 조회 — README 의 --namespace 동시 사용 오류 대체
+Nov  1 02:11:47.849: 10.244.0.103:51652 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK)
+Nov  1 02:11:47.849: 10.244.0.103:51652 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Nov  1 02:11:47.850: 10.244.0.103:51652 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+Nov  1 02:11:47.850: 10.244.0.103:51652 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK)
+Nov  1 02:11:52.849: 10.244.0.103:55342 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) policy-verdict:L3-Only INGRESS ALLOWED (TCP Flags: SYN)
+Nov  1 02:11:52.849: 10.244.0.103:55342 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: SYN)
+Nov  1 02:11:52.849: 10.244.0.103:55342 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK)
+Nov  1 02:11:52.849: 10.244.0.103:55342 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Nov  1 02:11:52.850: 10.244.0.103:55342 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+Nov  1 02:11:52.850: 10.244.0.103:55342 (host) -> demo/frontend-64bf668475-n4xnc:80 (ID:14281) to-endpoint FORWARDED (TCP Flags: ACK)
+## (보충) allow-localhost 설정값 (비어 있으면 기본값 auto)
+## (보충) 10.244.0.103 은 누구인가
+13: cilium_host@cilium_net: <BROADCAST,MULTICAST,NOARP,UP,LOWER_UP> mtu 65520 qdisc noqueue state UP group default qlen 1000
+    inet 10.244.0.103/32 scope global cilium_host
+       valid_lft forever preferred_lft forever

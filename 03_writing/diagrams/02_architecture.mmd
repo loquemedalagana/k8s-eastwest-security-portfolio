@@ -1,0 +1,22 @@
+%% 그림 2 — 2.1 구조도 — 결정(Git, PDP) / 전달(K8s API) / 집행(노드별 cilium-agent + 내장 hubble-server) / 조회·수집(hubble-relay → central log)
+%% 10/30 수정: Hubble server는 에이전트 내장(Component Overview)이므로 집행 구역 안에 둠. K8s API는 집행 지점이 아니라 전달.
+%% 점선 = 관찰 결과(AUDITED/DROPPED)가 정책 수정 PR로 되돌아가는 경로 (2.2 단계 모델, 5.2 오차단 대응)
+%% 10/31 LR→TB (가로 7.7:1 → 세로 쌓기). 노드 8개 이하
+flowchart TB
+  subgraph decide[Decision - Git repo, PDP]
+    direction LR
+    P[policy YAML] --> CI[PR gate]
+  end
+  API[K8s API - distribute]
+  subgraph node[Each node - Enforcement, PEP]
+    direction LR
+    CA[cilium-agent / eBPF] --- HS[hubble-server, embedded]
+  end
+  subgraph observe[Query / collect]
+    direction LR
+    REL[hubble-relay] --> LOG[central log / SIEM - proposed]
+  end
+  CI -->|apply| API
+  API --> CA
+  HS --> REL
+  REL -.->|AUDITED / DROPPED flows| CI

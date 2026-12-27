@@ -1,0 +1,20 @@
+# [가용성] DNS 허용 — default-deny 위에서 가장 먼저 필요한 예외
+# 모든 Pod가 kube-system의 kube-dns(CoreDNS)로 53/UDP, 53/TCP 만 나갈 수 있게 한다.
+# 이것이 없으면 "정책을 넣었더니 전부 끊겼다"가 된다. 실제 도입 때 가장 흔한 오차단.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: 10-allow-dns-egress
+  namespace: demo
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }

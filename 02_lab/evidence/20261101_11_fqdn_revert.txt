@@ -1,0 +1,17 @@
+# fqdn revert  2026-11-01 11:53:19
+before 50:    BLOCKED
+ciliumnetworkpolicy.cilium.io/40-api-egress-fqdn-example created
+with 50:      OK
+ciliumnetworkpolicy.cilium.io "40-api-egress-fqdn-example" deleted from demo namespace
+after delete: BLOCKED
+## api DROPPED flows
+Nov  1 02:53:31.602: demo/api-698975dddc-brzvk:55414 (ID:27650) <> 104.20.23.154:443 (world) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  1 02:53:31.602: demo/api-698975dddc-brzvk:55414 (ID:27650) <> 104.20.23.154:443 (world) Policy denied DROPPED (TCP Flags: SYN)
+Nov  1 02:53:32.614: demo/api-698975dddc-brzvk:55414 (ID:27650) <> 104.20.23.154:443 (world) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  1 02:53:32.614: demo/api-698975dddc-brzvk:55414 (ID:27650) <> 104.20.23.154:443 (world) Policy denied DROPPED (TCP Flags: SYN)
+Nov  1 02:53:33.638: demo/api-698975dddc-brzvk:55414 (ID:27650) <> 104.20.23.154:443 (world) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  1 02:53:33.638: demo/api-698975dddc-brzvk:55414 (ID:27650) <> 104.20.23.154:443 (world) Policy denied DROPPED (TCP Flags: SYN)
+Nov  1 02:53:34.662: demo/api-698975dddc-brzvk:55414 (ID:27650) <> 104.20.23.154:443 (world) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  1 02:53:34.662: demo/api-698975dddc-brzvk:55414 (ID:27650) <> 104.20.23.154:443 (world) Policy denied DROPPED (TCP Flags: SYN)
+Nov  1 02:53:35.686: demo/api-698975dddc-brzvk:55414 (ID:27650) <> 104.20.23.154:443 (world) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  1 02:53:35.686: demo/api-698975dddc-brzvk:55414 (ID:27650) <> 104.20.23.154:443 (world) Policy denied DROPPED (TCP Flags: SYN)

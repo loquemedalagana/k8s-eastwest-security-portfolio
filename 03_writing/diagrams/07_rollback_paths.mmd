@@ -1,0 +1,22 @@
+%% 그림 7 — 5.1 되돌림 두 단계와 함정 (evidence/20261101_10_rollback_narrow.txt, _10_rollback_full.txt, _10_rollback_crossns.txt)
+%% 색: 초록 = 1차(보안 유지), 주황 = 2차(사람이 결정, 보안 후퇴), 빨강 = 함정
+flowchart TB
+  X["false block<br/>(e.g. worker → api needed)"]
+  X -->|"1st"| N1["add narrow allow<br/>egress + ingress"]
+  N1 --> N2["only that path opens<br/>default-deny kept"]
+  X -->|"2nd, human decision"| F1["delete all policy files<br/>of the namespace"]
+  F1 --> F2["back to pre-policy level"]
+  X -.->|"trap"| T1["delete default-deny only"]
+  T1 -.-> T2["inside matrix unchanged<br/>false block remains"]
+  T1 -.-> T3["other namespace → frontend<br/>BLOCKED → OK<br/>security quietly drops"]
+  classDef ok fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+  classDef warn fill:#FAEEDA,stroke:#854F0B,color:#412402
+  classDef bad fill:#FCEBEB,stroke:#A32D2D,color:#501313
+  classDef start fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  class X start
+  class N1,N2 ok
+  class F1,F2 warn
+  class T1,T2,T3 bad
+  linkStyle 0,1 stroke:#0F6E56,stroke-width:2px
+  linkStyle 2,3 stroke:#854F0B,stroke-width:2px
+  linkStyle 4,5,6 stroke:#A32D2D

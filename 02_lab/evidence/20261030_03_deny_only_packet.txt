@@ -1,0 +1,21 @@
+# pod 안 tcpdump (udp 53, deny-only)  2026-10-30 12:21:15
+# 참고: 1차 캡처(pcap)는 질의 전에 종료되어 0 패킷, 이 결과는 2차(pcap2)
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+03:25:57.858271 IP 10.244.0.55.59210 > 10.244.0.202.53: 9832+ A? kubernetes.default.svc.cluster.local. (54)
+03:25:57.858393 IP 10.244.0.55.59210 > 10.244.0.202.53: 9833+ AAAA? kubernetes.default.svc.cluster.local. (54)
+03:26:00.364104 IP 10.244.0.55.59210 > 10.244.0.202.53: 9832+ A? kubernetes.default.svc.cluster.local. (54)
+03:26:00.364213 IP 10.244.0.55.59210 > 10.244.0.202.53: 9833+ AAAA? kubernetes.default.svc.cluster.local. (54)
+
+4 packets captured
+4 packets received by filter
+0 packets dropped by kernel
+# 같은 시각 Hubble (udp/53 DROPPED)
+Oct 30 03:25:57.858: demo/frontend-84c7b655d5-dwsks:59210 (ID:23521) <> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) policy-verdict:none EGRESS DENIED (UDP)
+Oct 30 03:25:57.858: demo/frontend-84c7b655d5-dwsks:59210 (ID:23521) <> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) Policy denied DROPPED (UDP)
+Oct 30 03:25:57.858: demo/frontend-84c7b655d5-dwsks:59210 (ID:23521) <> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) policy-verdict:none EGRESS DENIED (UDP)
+Oct 30 03:25:57.858: demo/frontend-84c7b655d5-dwsks:59210 (ID:23521) <> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) Policy denied DROPPED (UDP)
+Oct 30 03:26:00.364: demo/frontend-84c7b655d5-dwsks:59210 (ID:23521) <> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) policy-verdict:none EGRESS DENIED (UDP)
+Oct 30 03:26:00.364: demo/frontend-84c7b655d5-dwsks:59210 (ID:23521) <> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) Policy denied DROPPED (UDP)
+Oct 30 03:26:00.364: demo/frontend-84c7b655d5-dwsks:59210 (ID:23521) <> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) policy-verdict:none EGRESS DENIED (UDP)
+Oct 30 03:26:00.364: demo/frontend-84c7b655d5-dwsks:59210 (ID:23521) <> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) Policy denied DROPPED (UDP)

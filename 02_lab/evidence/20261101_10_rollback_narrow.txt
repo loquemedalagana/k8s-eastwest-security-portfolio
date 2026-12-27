@@ -1,0 +1,10 @@
+# rollback (a) narrow allow  2026-11-01 11:22:44
+before: BLOCKED
+networkpolicy.networking.k8s.io/99-tmp-api-ingress-from-worker created
+networkpolicy.networking.k8s.io/99-tmp-worker-egress-to-api created
+1793499766.8 OK
+apply -> OK 까지: 0.2 s (probe 타임아웃 2s 단위 해상도)
+networkpolicy.networking.k8s.io "99-tmp-api-ingress-from-worker" deleted from demo namespace
+networkpolicy.networking.k8s.io "99-tmp-worker-egress-to-api" deleted from demo namespace
+1793499769.0 BLOCKED
+delete -> BLOCKED 까지: 2.2 s

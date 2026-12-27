@@ -1,0 +1,10 @@
+# kind 클러스터 설정 — 단일 노드, 기본 CNI(kindnet) 비활성화
+# Cilium을 CNI로 올리기 위해 disableDefaultCNI: true 가 핵심이다.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: sec-lab
+networking:
+  disableDefaultCNI: true   # kindnet을 설치하지 않음 → Cilium이 CNI 역할
+  kubeProxyMode: none       # Cilium의 kube-proxy 대체 기능 사용
+nodes:
+  - role: control-plane

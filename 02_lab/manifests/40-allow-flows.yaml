@@ -1,0 +1,63 @@
+# [S1 통제] 서비스 간 명시 허용 — 허용 매트릭스의 ✅ 경로만
+#   frontend → auth   (80/TCP)
+#   frontend → api    (80/TCP)
+#   api      → worker (80/TCP)
+# 양쪽을 다 열어야 한다: 받는 쪽 Ingress + 보내는 쪽 Egress. (default-deny가 둘 다 막고 있으므로)
+# worker 는 어디로도 나갈 수 없다 → S1(침해된 worker의 횡적 이동)이 차단되는 지점.
+---
+# auth: frontend에서 오는 것만 받는다
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: 20-auth-ingress-from-frontend, namespace: demo }
+spec:
+  podSelector: { matchLabels: { app: auth } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ podSelector: { matchLabels: { app: frontend } } }]
+      ports: [{ protocol: TCP, port: 80 }]
+---
+# api: frontend에서 오는 것만 받는다
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: 20-api-ingress-from-frontend, namespace: demo }
+spec:
+  podSelector: { matchLabels: { app: api } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ podSelector: { matchLabels: { app: frontend } } }]
+      ports: [{ protocol: TCP, port: 80 }]
+---
+# worker: api에서 오는 것만 받는다
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: 20-worker-ingress-from-api, namespace: demo }
+spec:
+  podSelector: { matchLabels: { app: worker } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ podSelector: { matchLabels: { app: api } } }]
+      ports: [{ protocol: TCP, port: 80 }]
+---
+# frontend: auth, api 로만 나간다
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: 30-frontend-egress-to-core, namespace: demo }
+spec:
+  podSelector: { matchLabels: { app: frontend } }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector: { matchLabels: { app: auth } }
+        - podSelector: { matchLabels: { app: api } }
+      ports: [{ protocol: TCP, port: 80 }]
+---
+# api: worker 로만 나간다
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: 30-api-egress-to-worker, namespace: demo }
+spec:
+  podSelector: { matchLabels: { app: api } }
+  policyTypes: [Egress]
+  egress:
+    - to: [{ podSelector: { matchLabels: { app: worker } } }]
+      ports: [{ protocol: TCP, port: 80 }]

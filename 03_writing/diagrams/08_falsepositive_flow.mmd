@@ -1,0 +1,31 @@
+%% 그림 8 — 5.2 오차단 대응 절차 — 드롭 발생부터 재발 방지 테스트까지
+%% 색 규칙(그림 5·6·7과 같음): 빨강 차단 / 파랑 기록 / 주황 사람 결정 / 초록 허용. 참여자 상자는 단색. ①~⑤는 5.2 표의 순서
+%%{init: {"themeVariables": {"noteBkgColor": "#FFFFFF", "noteBorderColor": "#B4B2A9", "noteTextColor": "#2C2C2A"}}}%%
+sequenceDiagram
+  participant Svc as service (caller)
+  participant Cil as cilium-agent
+  participant Hub as hubble
+  participant Ops as on-call
+  participant Git as policy repo / CI
+  rect rgb(252, 235, 235)
+    Note over Svc,Cil: ① symptom — allow rule missing
+    Svc->>Cil: request to peer
+    Cil-->>Svc: DROPPED (policy denied)
+  end
+  rect rgb(230, 241, 251)
+    Note over Cil,Ops: ② cause · ③ decide — read the verdict, not the error
+    Cil->>Hub: flow record (verdict, src/dst identity, port, policy)
+    Ops->>Hub: hubble observe --verdict DROPPED
+    Hub-->>Ops: root cause: missing allow rule
+  end
+  rect rgb(250, 238, 218)
+    Note over Ops,Git: ④ fix — human writes the PR, CI checks it
+    Ops->>Git: PR: add allow rule + matrix test case
+    Git->>Git: lint / forbidden pattern / matrix test
+  end
+  rect rgb(225, 245, 238)
+    Note over Svc,Git: ⑤ verify — same request now allowed
+    Git->>Cil: apply (rollout)
+    Svc->>Cil: request to peer
+    Cil-->>Svc: FORWARDED
+  end

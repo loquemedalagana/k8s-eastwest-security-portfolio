@@ -1,0 +1,35 @@
+# port scan from worker (compromised) under default-deny  2026-11-01 12:36:34  auth=10.244.0.160 api=10.244.0.8 pod=worker-557d66bbcb-kh9ck
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-11-01 03:36 +0000
+Nmap scan report for 10-244-0-160.auth.demo.svc.cluster.local (10.244.0.160)
+Host is up.
+
+PORT     STATE    SERVICE
+80/tcp   filtered http
+443/tcp  filtered https
+8080/tcp filtered http-proxy
+
+Nmap scan report for 10-244-0-8.api.demo.svc.cluster.local (10.244.0.8)
+Host is up.
+
+PORT     STATE    SERVICE
+80/tcp   filtered http
+443/tcp  filtered https
+8080/tcp filtered http-proxy
+
+Nmap done: 2 IP addresses (2 hosts up) scanned in 3.08 seconds
+## hubble: worker 출발 DROPPED
+Nov  1 03:36:36.373: demo/worker-557d66bbcb-kh9ck:58797 (ID:38607) <> demo/auth-6d75f7cc7c-4hw26:80 (ID:63442) Policy denied DROPPED (TCP Flags: SYN)
+Nov  1 03:36:36.373: demo/worker-557d66bbcb-kh9ck:58797 (ID:38607) <> demo/api-698975dddc-brzvk:80 (ID:27650) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  1 03:36:36.373: demo/worker-557d66bbcb-kh9ck:58797 (ID:38607) <> demo/api-698975dddc-brzvk:80 (ID:27650) Policy denied DROPPED (TCP Flags: SYN)
+Nov  1 03:36:38.376: demo/worker-557d66bbcb-kh9ck:58799 (ID:38607) <> demo/api-698975dddc-brzvk:80 (ID:27650) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  1 03:36:38.376: demo/worker-557d66bbcb-kh9ck:58799 (ID:38607) <> demo/api-698975dddc-brzvk:80 (ID:27650) Policy denied DROPPED (TCP Flags: SYN)
+Nov  1 03:36:38.376: demo/worker-557d66bbcb-kh9ck:58799 (ID:38607) <> demo/auth-6d75f7cc7c-4hw26:80 (ID:63442) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  1 03:36:38.376: demo/worker-557d66bbcb-kh9ck:58799 (ID:38607) <> demo/auth-6d75f7cc7c-4hw26:80 (ID:63442) Policy denied DROPPED (TCP Flags: SYN)
+Nov  1 03:36:38.376: demo/worker-557d66bbcb-kh9ck:58799 (ID:38607) <> demo/api-698975dddc-brzvk:8080 (ID:27650) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  1 03:36:38.376: demo/worker-557d66bbcb-kh9ck:58799 (ID:38607) <> demo/api-698975dddc-brzvk:8080 (ID:27650) Policy denied DROPPED (TCP Flags: SYN)
+Nov  1 03:36:38.376: demo/worker-557d66bbcb-kh9ck:58799 (ID:38607) <> demo/auth-6d75f7cc7c-4hw26:8080 (ID:63442) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  1 03:36:38.376: demo/worker-557d66bbcb-kh9ck:58799 (ID:38607) <> demo/auth-6d75f7cc7c-4hw26:8080 (ID:63442) Policy denied DROPPED (TCP Flags: SYN)
+Nov  1 03:36:38.377: demo/worker-557d66bbcb-kh9ck:58799 (ID:38607) <> demo/api-698975dddc-brzvk:443 (ID:27650) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  1 03:36:38.377: demo/worker-557d66bbcb-kh9ck:58799 (ID:38607) <> demo/api-698975dddc-brzvk:443 (ID:27650) Policy denied DROPPED (TCP Flags: SYN)
+Nov  1 03:36:38.377: demo/worker-557d66bbcb-kh9ck:58799 (ID:38607) <> demo/auth-6d75f7cc7c-4hw26:443 (ID:63442) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  1 03:36:38.377: demo/worker-557d66bbcb-kh9ck:58799 (ID:38607) <> demo/auth-6d75f7cc7c-4hw26:443 (ID:63442) Policy denied DROPPED (TCP Flags: SYN)

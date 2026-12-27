@@ -1,0 +1,56 @@
+# ipsec direction split  2026-11-03 00:48:43  auth=10.244.1.140
+req 1 OK
+req 2 OK
+req 3 OK
+
+## worker OUT (응답 auth→frontend) — ESP만이면 송신 쪽은 평문 없음
+15:48:54.869652 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x9b), length 136
+15:48:55.891505 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x9c), length 136
+15:48:57.428582 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x9d), length 136
+15:48:59.141662 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x9e), length 144
+15:48:59.141878 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x9f), length 136
+15:48:59.143347 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa0), length 372
+15:48:59.143480 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa1), length 1032
+15:48:59.143576 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa2), length 136
+15:48:59.143731 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa3), length 136
+15:48:59.246480 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa4), length 144
+15:48:59.246872 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa5), length 136
+15:48:59.246997 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa6), length 372
+
+## worker IN (요청 frontend→auth) — ESP 뒤에 복호화된 평문이 붙으면 수신 쪽 재주입
+15:48:54.868823 IP 172.18.0.2 > 172.18.0.3: ESP(spi=0x00000003,seq=0xa1), length 136
+15:48:54.868976 IP 172.18.0.2.34684 > 172.18.0.3.8472: VXLAN, flags [I] (0x08), vni 6
+IP 10.244.0.134.45798 > 10.244.1.69.4240: Flags [.], ack 901939184, win 64, options [nop,nop,TS val 3357752710 ecr 2910640654], length 0
+15:48:55.891763 IP 172.18.0.2 > 172.18.0.3: ESP(spi=0x00000003,seq=0xa2), length 136
+15:48:55.891787 IP 172.18.0.2.34684 > 172.18.0.3.8472: VXLAN, flags [I] (0x08), vni 6
+IP 10.244.0.134.45798 > 10.244.1.69.4240: Flags [.], ack 1, win 64, options [nop,nop,TS val 3357753733 ecr 2910670863], length 0
+15:48:57.428262 IP 172.18.0.2 > 172.18.0.3: ESP(spi=0x00000003,seq=0xa3), length 136
+15:48:57.428324 IP 172.18.0.2.56022 > 172.18.0.3.8472: VXLAN, flags [I] (0x08), vni 4
+IP 10.244.0.199.4240 > 10.244.1.52.54612: Flags [.], ack 2101478248, win 64, options [nop,nop,TS val 3424769644 ecr 964450038], length 0
+15:48:59.141485 IP 172.18.0.2 > 172.18.0.3: ESP(spi=0x00000003,seq=0xa4), length 144
+15:48:59.141506 IP 172.18.0.2.55219 > 172.18.0.3.8472: VXLAN, flags [I] (0x08), vni 10904
+IP 10.244.0.99.46378 > 10.244.1.140.80: Flags [S], seq 2078319206, win 65353, options [mss 65353,sackOK,TS val 3261864957 ecr 0,nop,wscale 10], length 0
+
+## inside auth pod
+15:48:59.141578 IP 10.244.0.99.46378 > 10.244.1.140.80: Flags [S], seq 2078319206, win 65353, options [mss 65353,sackOK,TS val 3261864957 ecr 0,nop,wscale 10], length 0
+15:48:59.141604 IP 10.244.1.140.80 > 10.244.0.99.46378: Flags [S.], seq 3984864082, ack 2078319207, win 65341, options [mss 65353,sackOK,TS val 2954526805 ecr 3261864957,nop,wscale 10], length 0
+15:48:59.141760 IP 10.244.0.99.46378 > 10.244.1.140.80: Flags [.], ack 1, win 64, options [nop,nop,TS val 3261864957 ecr 2954526805], length 0
+15:48:59.141864 IP 10.244.0.99.46378 > 10.244.1.140.80: Flags [P.], seq 1:89, ack 1, win 64, options [nop,nop,TS val 3261864957 ecr 2954526805], length 88: HTTP: GET / HTTP/1.1
+.l.....UGET / HTTP/1.1
+15:48:59.141867 IP 10.244.1.140.80 > 10.244.0.99.46378: Flags [.], ack 89, win 64, options [nop,nop,TS val 2954526806 ecr 3261864957], length 0
+15:48:59.143297 IP 10.244.1.140.80 > 10.244.0.99.46378: Flags [P.], seq 1:234, ack 89, win 64, options [nop,nop,TS val 2954526807 ecr 3261864957], length 233: HTTP: HTTP/1.1 200 OK
+...W.l..HTTP/1.1 200 OK
+
+## SA counters (키 줄 제외)
+src 172.18.0.2 dst 172.18.0.3
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 uid 0
+	  limit: soft (INF)(bytes), hard (INF)(bytes)
+	  limit: soft (INF)(packets), hard (INF)(packets)
+	lifetime current:
+	  21180(bytes), 189(packets)
+src 172.18.0.3 dst 172.18.0.2
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 uid 0
+	  limit: soft (INF)(bytes), hard (INF)(bytes)
+	  limit: soft (INF)(packets), hard (INF)(packets)
+	lifetime current:
+	  28392(bytes), 178(packets)

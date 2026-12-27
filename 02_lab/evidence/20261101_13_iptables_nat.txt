@@ -1,0 +1,28 @@
+# iptables nat on node (kube-proxy replacement)  2026-11-01 11:58:56
+## kube-proxy DaemonSet (없어야 함)
+Error from server (NotFound): daemonsets.apps "kube-proxy" not found
+## nat 테이블 체인 목록
+Chain PREROUTING (policy ACCEPT)
+Chain INPUT (policy ACCEPT)
+Chain OUTPUT (policy ACCEPT)
+Chain POSTROUTING (policy ACCEPT)
+Chain CILIUM_OUTPUT_nat (1 references)
+Chain CILIUM_POST_nat (1 references)
+Chain CILIUM_PRE_nat (1 references)
+Chain DOCKER_OUTPUT (2 references)
+Chain DOCKER_POSTROUTING (1 references)
+Chain KUBE-KUBELET-CANARY (0 references)
+## KUBE-SERVICES 체인 (없거나 비어야 함)
+iptables: No chain/target/match by that name.
+## 비교: Cilium 이 보는 서비스 → 백엔드
+ID   Frontend               Service Type   Backend                               
+1    10.96.0.1:443/TCP      ClusterIP      1 => 172.18.0.2:6443/TCP (active)     
+2    10.96.86.171:443/TCP   ClusterIP      1 => 172.18.0.2:4244/TCP (active)     
+3    10.96.134.133:80/TCP   ClusterIP      1 => 10.244.0.112:4245/TCP (active)   
+4    10.96.0.10:53/TCP      ClusterIP      1 => 10.244.0.20:53/TCP (active)      
+5    10.96.0.10:53/UDP      ClusterIP      1 => 10.244.0.20:53/UDP (active)      
+6    10.96.0.10:9153/TCP    ClusterIP      1 => 10.244.0.20:9153/TCP (active)    
+7    10.96.151.144:80/TCP   ClusterIP      1 => 10.244.0.111:80/TCP (active)     
+8    10.96.106.220:80/TCP   ClusterIP      1 => 10.244.0.160:80/TCP (active)     
+9    10.96.97.139:80/TCP    ClusterIP      1 => 10.244.0.8:80/TCP (active)       
+10   10.96.216.188:80/TCP   ClusterIP      1 => 10.244.0.99:80/TCP (active)      

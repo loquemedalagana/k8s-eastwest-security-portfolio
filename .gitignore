@@ -1,0 +1,24 @@
+# OS / macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+.idea
+.clinerules
+
+# Editor / IDE
+.idea/
+.vscode/
+.obsidian/
+*.swp
+*.swo
+
+# Local AI agent rules (keep local, do not publish to GitHub)
+.clinerules
+
+# Build outputs & local artifacts
+04_build/build/
+04_build/*.zip
+04_build/*.pdf
+*.log
+tmp/

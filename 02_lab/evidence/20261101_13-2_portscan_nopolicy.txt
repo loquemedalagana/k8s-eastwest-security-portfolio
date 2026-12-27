@@ -1,0 +1,36 @@
+# port scan from worker WITHOUT any policy  2026-11-01 12:38:39  auth=10.244.0.160 api=10.244.0.8 pod=worker-557d66bbcb-kh9ck
+networkpolicy.networking.k8s.io "20-auth-ingress-from-frontend" deleted from demo namespace
+networkpolicy.networking.k8s.io "20-api-ingress-from-frontend" deleted from demo namespace
+networkpolicy.networking.k8s.io "20-worker-ingress-from-api" deleted from demo namespace
+networkpolicy.networking.k8s.io "30-frontend-egress-to-core" deleted from demo namespace
+networkpolicy.networking.k8s.io "30-api-egress-to-worker" deleted from demo namespace
+networkpolicy.networking.k8s.io "10-allow-dns-egress" deleted from demo namespace
+networkpolicy.networking.k8s.io "00-default-deny-all" deleted from demo namespace
+No resources found in demo namespace.
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-11-01 03:38 +0000
+Nmap scan report for 10-244-0-160.auth.demo.svc.cluster.local (10.244.0.160)
+Host is up (0.00011s latency).
+
+PORT     STATE  SERVICE
+80/tcp   open   http
+443/tcp  closed https
+8080/tcp closed http-proxy
+
+Nmap scan report for 10-244-0-8.api.demo.svc.cluster.local (10.244.0.8)
+Host is up (0.000087s latency).
+
+PORT     STATE  SERVICE
+80/tcp   open   http
+443/tcp  closed https
+8080/tcp closed http-proxy
+
+Nmap done: 2 IP addresses (2 hosts up) scanned in 0.05 seconds
+## restore
+networkpolicy.networking.k8s.io/00-default-deny-all created
+networkpolicy.networking.k8s.io/10-allow-dns-egress created
+networkpolicy.networking.k8s.io/20-auth-ingress-from-frontend created
+networkpolicy.networking.k8s.io/20-api-ingress-from-frontend created
+networkpolicy.networking.k8s.io/20-worker-ingress-from-api created
+networkpolicy.networking.k8s.io/30-frontend-egress-to-core created
+networkpolicy.networking.k8s.io/30-api-egress-to-worker created
+       8

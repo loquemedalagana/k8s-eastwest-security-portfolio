@@ -1,0 +1,71 @@
+# 4단계 상태 허용 플로우 재캡처 (50 삭제 후)  2026-10-30 13:19:44
+# connection matrix  2026-10-30 13:19:44  cluster=kind-sec-lab
+# policies in demo:
+#   NAME                                                            POD-SELECTOR   AGE
+#   networkpolicy.networking.k8s.io/00-default-deny-all             <none>         86m
+#   networkpolicy.networking.k8s.io/10-allow-dns-egress             <none>         37m
+#   networkpolicy.networking.k8s.io/20-api-ingress-from-frontend    app=api        37m
+#   networkpolicy.networking.k8s.io/20-auth-ingress-from-frontend   app=auth       37m
+#   networkpolicy.networking.k8s.io/20-worker-ingress-from-api      app=worker     37m
+#   networkpolicy.networking.k8s.io/30-api-egress-to-worker         app=api        37m
+#   networkpolicy.networking.k8s.io/30-frontend-egress-to-core      app=frontend   37m
+
+src\dst   frontend  auth      api       worker    egress    dns       
+frontend  -         Defaulted container "web" out of: web, pcap (ephem), pcap2 (ephem)
+OK        Defaulted container "web" out of: web, pcap (ephem), pcap2 (ephem)
+OK        Defaulted container "web" out of: web, pcap (ephem), pcap2 (ephem)
+command terminated with exit code 1
+BLOCKED   Defaulted container "web" out of: web, pcap (ephem), pcap2 (ephem)
+command terminated with exit code 1
+BLOCKED   Defaulted container "web" out of: web, pcap (ephem), pcap2 (ephem)
+OK        
+auth      command terminated with exit code 1
+BLOCKED   -         command terminated with exit code 1
+BLOCKED   command terminated with exit code 1
+BLOCKED   command terminated with exit code 1
+BLOCKED   OK        
+api       command terminated with exit code 1
+BLOCKED   command terminated with exit code 1
+BLOCKED   -         OK        command terminated with exit code 1
+BLOCKED   OK        
+worker    command terminated with exit code 1
+BLOCKED   command terminated with exit code 1
+BLOCKED   command terminated with exit code 1
+BLOCKED   -         command terminated with exit code 1
+BLOCKED   OK        
+
+# 범례: OK=응답 수신, BLOCKED=3s 내 응답 없음, *=최종 정책 기대값과 다름 (관찰 단계에서는 * 가 많이 뜨는 것이 정상)
+# 기대값(최종): frontend->auth OK, frontend->api OK, api->worker OK, 나머지 BLOCKED, egress 전부 BLOCKED, dns 전부 OK
+Oct 30 04:19:45.060: demo/frontend-84c7b655d5-dwsks:34766 (ID:23521) -> demo/auth-6d75f7cc7c-jwmq5:80 (ID:27055) policy-verdict:L3-L4 EGRESS ALLOWED (TCP Flags: SYN)
+Oct 30 04:19:45.060: demo/frontend-84c7b655d5-dwsks:34766 (ID:23521) -> demo/auth-6d75f7cc7c-jwmq5:80 (ID:27055) policy-verdict:L3-L4 INGRESS ALLOWED (TCP Flags: SYN)
+Oct 30 04:19:45.060: demo/frontend-84c7b655d5-dwsks:34766 (ID:23521) -> demo/auth-6d75f7cc7c-jwmq5:80 (ID:27055) to-endpoint FORWARDED (TCP Flags: SYN)
+Oct 30 04:19:45.060: demo/frontend-84c7b655d5-dwsks:34766 (ID:23521) <- demo/auth-6d75f7cc7c-jwmq5:80 (ID:27055) to-endpoint FORWARDED (TCP Flags: SYN, ACK)
+Oct 30 04:19:45.060: demo/frontend-84c7b655d5-dwsks:34766 (ID:23521) -> demo/auth-6d75f7cc7c-jwmq5:80 (ID:27055) to-endpoint FORWARDED (TCP Flags: ACK)
+Oct 30 04:19:45.060: demo/frontend-84c7b655d5-dwsks:34766 (ID:23521) -> demo/auth-6d75f7cc7c-jwmq5:80 (ID:27055) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Oct 30 04:19:45.060: demo/frontend-84c7b655d5-dwsks:34766 (ID:23521) <- demo/auth-6d75f7cc7c-jwmq5:80 (ID:27055) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Oct 30 04:19:45.060: demo/frontend-84c7b655d5-dwsks:34766 (ID:23521) <- demo/auth-6d75f7cc7c-jwmq5:80 (ID:27055) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+Oct 30 04:19:45.060: demo/frontend-84c7b655d5-dwsks:34766 (ID:23521) -> demo/auth-6d75f7cc7c-jwmq5:80 (ID:27055) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+Oct 30 04:19:45.060: demo/frontend-84c7b655d5-dwsks:34766 (ID:23521) <- demo/auth-6d75f7cc7c-jwmq5:80 (ID:27055) to-endpoint FORWARDED (TCP Flags: ACK)
+Oct 30 04:19:45.060: demo/frontend-84c7b655d5-dwsks:34766 (ID:23521) -> demo/auth-6d75f7cc7c-jwmq5:80 (ID:27055) to-endpoint FORWARDED (TCP Flags: ACK)
+Oct 30 04:19:45.118: demo/frontend-84c7b655d5-dwsks:33194 (ID:23521) -> demo/api-698975dddc-wjzct:80 (ID:6748) policy-verdict:L3-L4 EGRESS ALLOWED (TCP Flags: SYN)
+Oct 30 04:19:45.118: demo/frontend-84c7b655d5-dwsks:33194 (ID:23521) -> demo/api-698975dddc-wjzct:80 (ID:6748) policy-verdict:L3-L4 INGRESS ALLOWED (TCP Flags: SYN)
+Oct 30 04:19:45.118: demo/frontend-84c7b655d5-dwsks:33194 (ID:23521) -> demo/api-698975dddc-wjzct:80 (ID:6748) to-endpoint FORWARDED (TCP Flags: SYN)
+Oct 30 04:19:45.118: demo/frontend-84c7b655d5-dwsks:33194 (ID:23521) <- demo/api-698975dddc-wjzct:80 (ID:6748) to-endpoint FORWARDED (TCP Flags: SYN, ACK)
+Oct 30 04:19:45.118: demo/frontend-84c7b655d5-dwsks:33194 (ID:23521) -> demo/api-698975dddc-wjzct:80 (ID:6748) to-endpoint FORWARDED (TCP Flags: ACK)
+Oct 30 04:19:45.119: demo/frontend-84c7b655d5-dwsks:33194 (ID:23521) -> demo/api-698975dddc-wjzct:80 (ID:6748) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Oct 30 04:19:45.120: demo/frontend-84c7b655d5-dwsks:33194 (ID:23521) <- demo/api-698975dddc-wjzct:80 (ID:6748) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Oct 30 04:19:45.120: demo/frontend-84c7b655d5-dwsks:33194 (ID:23521) -> demo/api-698975dddc-wjzct:80 (ID:6748) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+Oct 30 04:19:45.120: demo/frontend-84c7b655d5-dwsks:33194 (ID:23521) <- demo/api-698975dddc-wjzct:80 (ID:6748) to-endpoint FORWARDED (TCP Flags: ACK)
+Oct 30 04:19:45.120: demo/frontend-84c7b655d5-dwsks:33194 (ID:23521) <- demo/api-698975dddc-wjzct:80 (ID:6748) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+Oct 30 04:19:45.120: demo/frontend-84c7b655d5-dwsks:33194 (ID:23521) -> demo/api-698975dddc-wjzct:80 (ID:6748) to-endpoint FORWARDED (TCP Flags: ACK)
+Oct 30 04:20:09.987: demo/api-698975dddc-wjzct:55664 (ID:6748) -> demo/worker-557d66bbcb-twlbs:80 (ID:12279) policy-verdict:L3-L4 EGRESS ALLOWED (TCP Flags: SYN)
+Oct 30 04:20:09.987: demo/api-698975dddc-wjzct:55664 (ID:6748) -> demo/worker-557d66bbcb-twlbs:80 (ID:12279) policy-verdict:L3-L4 INGRESS ALLOWED (TCP Flags: SYN)
+Oct 30 04:20:09.987: demo/api-698975dddc-wjzct:55664 (ID:6748) -> demo/worker-557d66bbcb-twlbs:80 (ID:12279) to-endpoint FORWARDED (TCP Flags: SYN)
+Oct 30 04:20:09.987: demo/api-698975dddc-wjzct:55664 (ID:6748) <- demo/worker-557d66bbcb-twlbs:80 (ID:12279) to-endpoint FORWARDED (TCP Flags: SYN, ACK)
+Oct 30 04:20:09.987: demo/api-698975dddc-wjzct:55664 (ID:6748) -> demo/worker-557d66bbcb-twlbs:80 (ID:12279) to-endpoint FORWARDED (TCP Flags: ACK)
+Oct 30 04:20:09.987: demo/api-698975dddc-wjzct:55664 (ID:6748) -> demo/worker-557d66bbcb-twlbs:80 (ID:12279) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Oct 30 04:20:09.988: demo/api-698975dddc-wjzct:55664 (ID:6748) <- demo/worker-557d66bbcb-twlbs:80 (ID:12279) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Oct 30 04:20:09.988: demo/api-698975dddc-wjzct:55664 (ID:6748) <- demo/worker-557d66bbcb-twlbs:80 (ID:12279) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+Oct 30 04:20:09.988: demo/api-698975dddc-wjzct:55664 (ID:6748) -> demo/worker-557d66bbcb-twlbs:80 (ID:12279) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+Oct 30 04:20:09.988: demo/api-698975dddc-wjzct:55664 (ID:6748) -> demo/worker-557d66bbcb-twlbs:80 (ID:12279) to-endpoint FORWARDED (TCP Flags: ACK)
+Oct 30 04:20:09.988: demo/api-698975dddc-wjzct:55664 (ID:6748) <- demo/worker-557d66bbcb-twlbs:80 (ID:12279) to-endpoint FORWARDED (TCP Flags: ACK)

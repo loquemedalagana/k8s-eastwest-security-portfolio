@@ -1,0 +1,13 @@
+# connection matrix  2026-10-30 12:01:56  cluster=kind-sec-lab
+# policies in demo:
+#   NAME                                                  POD-SELECTOR   AGE
+#   networkpolicy.networking.k8s.io/00-default-deny-all   <none>         8m39s
+
+src\dst   frontend  auth      api       worker    egress    dns       
+frontend  -         BLOCKED*  BLOCKED*  BLOCKED   BLOCKED   BLOCKED   
+auth      BLOCKED   -         BLOCKED   BLOCKED   BLOCKED   BLOCKED   
+api       BLOCKED   BLOCKED   -         BLOCKED*  BLOCKED   BLOCKED   
+worker    BLOCKED   BLOCKED   BLOCKED   -         BLOCKED   BLOCKED   
+
+# 범례: OK=응답 수신, BLOCKED=3s 내 응답 없음, *=최종 정책 기대값과 다름 (관찰 단계에서는 * 가 많이 뜨는 것이 정상)
+# 기대값(최종): frontend->auth OK, frontend->api OK, api->worker OK, 나머지 BLOCKED, egress 전부 BLOCKED, dns 전부 OK

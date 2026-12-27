@@ -1,0 +1,31 @@
+%% 그림 4 — 3.3 IPsec 투명 암호화를 켠 2노드에서 요청 한 건이 지나는 길
+%% 출처: evidence/20261103_14_ipsec_wire.txt, _14_ipsec_direction.txt, _14_ipsec_policy.txt, _14_ipsec_setup.txt, 20261103_14-4_ipsec_samesa.txt
+%% 11/03 시퀀스 → 플로차트(LR) 전환: 세로 길이(Q41) + 키가 노드 쌍 단위라는 점을 그림에 드러내기 위해
+%% 전부 실선 = 실습 사실. 빨간 상자(other pod) = 14-4에서 같은 노드에 띄운 두 번째 파드. 침해는 가정
+%% 빨간 선 = 평문 구간, 굵은 파란 선 = 노드 사이(ESP만). 선 라벨 "plaintext"는 폭 때문에 빼고 캡션에서 색으로 설명. 수신 IN 캡처의 평문 VXLAN 사본·vni 10904는 캡션에서 설명
+flowchart LR
+  subgraph N1["CP node"]
+    FE["frontend pod"]
+    X["other pod<br/>(compromise assumed)"]
+    K1["policy verdict<br/>VXLAN encap<br/>ESP encrypt<br/>SA per node pair"]
+  end
+  WIRE(["between nodes<br/>ESP only, SPI 3<br/>no IKE"])
+  subgraph N2["worker node"]
+    K2["ESP decrypt<br/>policy verdict"]
+    AU["auth pod<br/>GET / in plaintext"]
+  end
+  FE --> K1
+  X --> K1
+  K1 ==> WIRE
+  WIRE ==> K2
+  K2 --> AU
+  classDef pod fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef enc fill:#E6F1FB,stroke:#185FA5,color:#042C53
+  classDef wire fill:#FFFFFF,stroke:#185FA5,color:#042C53,stroke-width:2px
+  classDef risk fill:#FCEBEB,stroke:#A32D2D,color:#501313
+  class FE,AU pod
+  class K1,K2 enc
+  class WIRE wire
+  class X risk
+  linkStyle 0,1,4 stroke:#A32D2D
+  linkStyle 2,3 stroke:#185FA5,stroke-width:3px

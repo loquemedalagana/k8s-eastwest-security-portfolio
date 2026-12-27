@@ -1,0 +1,60 @@
+# ipsec wire vs pod  2026-11-03 00:44:28  auth=10.244.1.140 cp_node=172.18.0.2
+NAME       READY   STATUS    RESTARTS   AGE   IP             NODE                       NOMINATED NODE   READINESS GATES
+auth       1/1     Running   0          6s    10.244.1.140   sec-ipsec-worker          <none>           <none>
+frontend   1/1     Running   0          6s    10.244.0.99    sec-ipsec-control-plane   <none>           <none>
+req 1 OK
+req 2 OK
+req 3 OK
+
+## (a) node link — ESP만, 평문 80·VXLAN 8472·IKE 500/4500 없어야 함
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+15:44:29.655559 IP 172.18.0.2 > 172.18.0.3: ESP(spi=0x00000003,seq=0x3f), length 136
+15:44:29.655620 IP 172.18.0.2.48566 > 172.18.0.3.8472: VXLAN, flags [I] (0x08), vni 4
+IP 10.244.0.199.4240 > 10.244.1.52.34220: Flags [.], ack 1913315150, win 64, options [nop,nop,TS val 933666711 ecr 3439493385], length 0
+15:44:29.655963 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x3e), length 136
+15:44:32.215509 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x3f), length 136
+15:44:32.215900 IP 172.18.0.2 > 172.18.0.3: ESP(spi=0x00000003,seq=0x40), length 136
+15:44:32.215912 IP 172.18.0.2.44697 > 172.18.0.3.8472: VXLAN, flags [I] (0x08), vni 6
+IP 10.244.0.134.49160 > 10.244.1.69.4240: Flags [.], ack 1240253836, win 64, options [nop,nop,TS val 4015332134 ecr 3306486815], length 0
+15:44:36.841584 IP 172.18.0.2 > 172.18.0.3: ESP(spi=0x00000003,seq=0x41), length 144
+15:44:36.841599 IP 172.18.0.2.60584 > 172.18.0.3.8472: VXLAN, flags [I] (0x08), vni 10904
+IP 10.244.0.99.44442 > 10.244.1.140.80: Flags [S], seq 1717207279, win 65353, options [mss 65353,sackOK,TS val 4100463239 ecr 0,nop,wscale 10], length 0
+15:44:36.841831 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x40), length 144
+15:44:36.841912 IP 172.18.0.2 > 172.18.0.3: ESP(spi=0x00000003,seq=0x42), length 136
+15:44:36.841914 IP 172.18.0.2.60584 > 172.18.0.3.8472: VXLAN, flags [I] (0x08), vni 10904
+IP 10.244.0.99.44442 > 10.244.1.140.80: Flags [.], ack 2751121665, win 64, options [nop,nop,TS val 4100463239 ecr 4184837971], length 0
+15:44:36.841997 IP 172.18.0.2 > 172.18.0.3: ESP(spi=0x00000003,seq=0x43), length 224
+15:44:36.841999 IP 172.18.0.2.60584 > 172.18.0.3.8472: VXLAN, flags [I] (0x08), vni 10904
+IP 10.244.0.99.44442 > 10.244.1.140.80: Flags [P.], seq 0:88, ack 1, win 64, options [nop,nop,TS val 4100463239 ecr 4184837971], length 88: HTTP: GET / HTTP/1.1
+
+## (b) inside auth pod — 평문 GET 보여야 함
+
+## hubble
+Nov  2 15:44:36.917: demo/frontend:44452 (ID:10904) -> demo/auth:80 (ID:4900) to-overlay FORWARDED (TCP Flags: SYN)
+Nov  2 15:44:36.917: demo/frontend:44452 (ID:10904) -> demo/auth:80 (ID:4900) to-endpoint FORWARDED (TCP Flags: SYN)
+Nov  2 15:44:36.917: demo/frontend:44452 (ID:10904) -> demo/auth:80 (ID:4900) to-overlay FORWARDED (TCP Flags: ACK)
+Nov  2 15:44:36.917: demo/frontend:44452 (ID:10904) -> demo/auth:80 (ID:4900) to-endpoint FORWARDED (TCP Flags: ACK)
+Nov  2 15:44:36.917: demo/frontend:44452 (ID:10904) -> demo/auth:80 (ID:4900) to-overlay FORWARDED (TCP Flags: ACK, PSH)
+Nov  2 15:44:36.917: demo/frontend:44452 (ID:10904) -> demo/auth:80 (ID:4900) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Nov  2 15:44:36.917: demo/frontend:44452 (ID:10904) -> demo/auth:80 (ID:4900) to-overlay FORWARDED (TCP Flags: ACK, FIN)
+Nov  2 15:44:36.917: demo/frontend:44452 (ID:10904) -> demo/auth:80 (ID:4900) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+Nov  2 15:44:36.917: demo/frontend:44452 (ID:10904) -> demo/auth:80 (ID:4900) to-overlay FORWARDED (TCP Flags: ACK)
+Nov  2 15:44:36.917: demo/frontend:44452 (ID:10904) -> demo/auth:80 (ID:4900) to-endpoint FORWARDED (TCP Flags: ACK)
+Nov  2 15:44:37.005: demo/frontend:44454 (ID:10904) -> demo/auth:80 (ID:4900) to-overlay FORWARDED (TCP Flags: SYN)
+Nov  2 15:44:37.005: demo/frontend:44454 (ID:10904) -> demo/auth:80 (ID:4900) to-endpoint FORWARDED (TCP Flags: SYN)
+Nov  2 15:44:37.005: demo/frontend:44454 (ID:10904) -> demo/auth:80 (ID:4900) to-endpoint FORWARDED (TCP Flags: ACK)
+Nov  2 15:44:37.005: demo/frontend:44454 (ID:10904) -> demo/auth:80 (ID:4900) to-overlay FORWARDED (TCP Flags: ACK)
+Nov  2 15:44:37.005: demo/frontend:44454 (ID:10904) -> demo/auth:80 (ID:4900) to-overlay FORWARDED (TCP Flags: ACK, PSH)
+Nov  2 15:44:37.005: demo/frontend:44454 (ID:10904) -> demo/auth:80 (ID:4900) to-endpoint FORWARDED (TCP Flags: ACK, PSH)
+Nov  2 15:44:37.006: demo/frontend:44454 (ID:10904) -> demo/auth:80 (ID:4900) to-endpoint FORWARDED (TCP Flags: ACK, FIN)
+Nov  2 15:44:37.006: demo/frontend:44454 (ID:10904) -> demo/auth:80 (ID:4900) to-overlay FORWARDED (TCP Flags: ACK, FIN)
+Nov  2 15:44:37.006: demo/frontend:44454 (ID:10904) -> demo/auth:80 (ID:4900) to-endpoint FORWARDED (TCP Flags: ACK)
+Nov  2 15:44:37.006: demo/frontend:44454 (ID:10904) -> demo/auth:80 (ID:4900) to-overlay FORWARDED (TCP Flags: ACK)
+
+## encrypt status
+Encryption: IPsec                     
+Decryption interface(s): eth0
+Keys in use: 4                         
+Max Seq. Number: 0x59/0xffffffffffffffff
+Errors: 0                         

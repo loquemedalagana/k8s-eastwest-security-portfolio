@@ -1,0 +1,4 @@
+# CoreDNS 파드 IP (3-1 tcpdump 목적지 대조용)  2026-10-30 14:04:41
+NAME                       READY   STATUS    RESTARTS   AGE   IP             NODE                     NOMINATED NODE   READINESS GATES
+coredns-559f6c778d-4hvnc   1/1     Running   0          24h   10.244.0.240   sec-lab-control-plane   <none>           <none>
+coredns-559f6c778d-lsc95   1/1     Running   0          24h   10.244.0.202   sec-lab-control-plane   <none>           <none>

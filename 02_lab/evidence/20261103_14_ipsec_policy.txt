@@ -1,0 +1,12 @@
+# policy under ipsec  2026-11-03 00:46:27  auth=10.244.1.140
+before:            OK
+networkpolicy.networking.k8s.io/00-default-deny-all created
+with default-deny: BLOCKED
+## hubble DROPPED
+Nov  2 15:46:30.856: demo/frontend:60476 (ID:10904) <> demo/auth:80 (ID:4900) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  2 15:46:30.856: demo/frontend:60476 (ID:10904) <> demo/auth:80 (ID:4900) Policy denied DROPPED (TCP Flags: SYN)
+Nov  2 15:46:31.893: demo/frontend:60476 (ID:10904) <> demo/auth:80 (ID:4900) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Nov  2 15:46:31.893: demo/frontend:60476 (ID:10904) <> demo/auth:80 (ID:4900) Policy denied DROPPED (TCP Flags: SYN)
+Nov  2 15:46:32.917: demo/frontend:60476 (ID:10904) <> demo/auth:80 (ID:4900) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+networkpolicy.networking.k8s.io "00-default-deny-all" deleted from demo namespace
+after delete:      OK

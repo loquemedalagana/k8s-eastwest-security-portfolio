@@ -1,0 +1,18 @@
+%% 그림 6 — 4.2 판정이 내려지는 세 지점 (evidence/20261101_08_full_dropped.txt, 20261101_09_platform_probe.txt)
+%% 판정(policy-verdict)은 연결의 첫 SYN에서 한 번. 비인가는 보내는 파드 출구에서, host 출발은 L3-Only 예외로 허용
+%% 색: 초록 = 허용, 빨강 = 차단, 파랑 = 플랫폼(host) 예외
+flowchart LR
+  FE["frontend"] -->|"first SYN: ALLOWED<br/>later packets: no verdict"| AU["auth :80"]
+  WK["worker"] -.-x|"EGRESS DENIED<br/>SYN dropped at source"| AU2["auth"]
+  HO["host<br/>(kubelet probe)"] -->|"L3-Only ALLOWED<br/>reserved:host identity"| FE2["frontend :80"]
+  classDef ok fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+  classDef no fill:#FCEBEB,stroke:#A32D2D,color:#501313
+  classDef hostc fill:#E6F1FB,stroke:#185FA5,color:#042C53
+  classDef pod fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  class FE,WK pod
+  class AU,FE2 ok
+  class AU2 no
+  class HO hostc
+  linkStyle 0 stroke:#0F6E56,stroke-width:2px
+  linkStyle 1 stroke:#A32D2D,stroke-width:2px
+  linkStyle 2 stroke:#185FA5,stroke-width:2px

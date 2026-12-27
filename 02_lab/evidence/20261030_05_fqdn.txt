@@ -1,0 +1,38 @@
+# FQDN egress  2026-10-30 12:54:46
+NAME                         AGE   VALID
+40-api-egress-fqdn-example   28s   True
+## api -> https://example.com (OK 기대)
+OK
+## api -> http://1.1.1.1 (BLOCKED 기대)
+BLOCKED
+## Hubble: api 출발 플로우
+Oct 30 03:58:43.722: demo/api-698975dddc-wjzct:32968 (ID:6748) -> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) policy-verdict:L3-L4 EGRESS ALLOWED (UDP)
+Oct 30 03:58:43.722: demo/api-698975dddc-wjzct:32968 (ID:6748) -> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) to-proxy FORWARDED (UDP)
+Oct 30 03:58:43.722: demo/api-698975dddc-wjzct:32968 (ID:6748) -> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) dns-request proxy FORWARDED (DNS Query example.com.svc.cluster.local. AAAA)
+Oct 30 03:58:43.722: demo/api-698975dddc-wjzct:32968 (ID:6748) -> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) dns-request proxy FORWARDED (DNS Query example.com.svc.cluster.local. A)
+Oct 30 03:58:43.722: demo/api-698975dddc-wjzct:32968 (ID:6748) -> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) to-endpoint FORWARDED (UDP)
+Oct 30 03:58:43.723: demo/api-698975dddc-wjzct:48680 (ID:6748) -> kube-system/coredns-559f6c778d-4hvnc:53 (ID:948) policy-verdict:L3-L4 EGRESS ALLOWED (UDP)
+Oct 30 03:58:43.723: demo/api-698975dddc-wjzct:48680 (ID:6748) -> kube-system/coredns-559f6c778d-4hvnc:53 (ID:948) to-proxy FORWARDED (UDP)
+Oct 30 03:58:43.723: demo/api-698975dddc-wjzct:48680 (ID:6748) -> kube-system/coredns-559f6c778d-4hvnc:53 (ID:948) dns-request proxy FORWARDED (DNS Query example.com.cluster.local. AAAA)
+Oct 30 03:58:43.723: demo/api-698975dddc-wjzct:48680 (ID:6748) -> kube-system/coredns-559f6c778d-4hvnc:53 (ID:948) dns-request proxy FORWARDED (DNS Query example.com.cluster.local. A)
+Oct 30 03:58:43.723: demo/api-698975dddc-wjzct:48680 (ID:6748) -> kube-system/coredns-559f6c778d-4hvnc:53 (ID:948) to-endpoint FORWARDED (UDP)
+Oct 30 03:58:43.723: demo/api-698975dddc-wjzct:50562 (ID:6748) -> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) policy-verdict:L3-L4 EGRESS ALLOWED (UDP)
+Oct 30 03:58:43.723: demo/api-698975dddc-wjzct:50562 (ID:6748) -> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) to-proxy FORWARDED (UDP)
+Oct 30 03:58:43.723: demo/api-698975dddc-wjzct:50562 (ID:6748) -> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) dns-request proxy FORWARDED (DNS Query example.com. A)
+Oct 30 03:58:43.723: demo/api-698975dddc-wjzct:50562 (ID:6748) -> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) dns-request proxy FORWARDED (DNS Query example.com. AAAA)
+Oct 30 03:58:43.724: demo/api-698975dddc-wjzct:50562 (ID:6748) -> kube-system/coredns-559f6c778d-lsc95:53 (ID:948) to-endpoint FORWARDED (UDP)
+Oct 30 03:58:43.740: demo/api-698975dddc-wjzct:45684 (ID:6748) -> 104.20.23.154:443 (ID:16777217) policy-verdict:L3-L4 EGRESS ALLOWED (TCP Flags: SYN)
+Oct 30 03:58:43.740: demo/api-698975dddc-wjzct:45684 (ID:6748) -> 104.20.23.154:443 (ID:16777217) to-stack FORWARDED (TCP Flags: SYN)
+Oct 30 03:58:43.769: demo/api-698975dddc-wjzct:45684 (ID:6748) -> 104.20.23.154:443 (ID:16777217) to-stack FORWARDED (TCP Flags: ACK)
+Oct 30 03:58:43.778: demo/api-698975dddc-wjzct:45684 (ID:6748) -> 104.20.23.154:443 (ID:16777217) to-stack FORWARDED (TCP Flags: ACK, PSH)
+Oct 30 03:58:43.845: demo/api-698975dddc-wjzct:45684 (ID:6748) -> 104.20.23.154:443 (ID:16777217) to-stack FORWARDED (TCP Flags: ACK, FIN)
+Oct 30 03:59:05.105: demo/api-698975dddc-wjzct:42508 (ID:6748) <> 1.1.1.1:80 (world) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Oct 30 03:59:05.105: demo/api-698975dddc-wjzct:42508 (ID:6748) <> 1.1.1.1:80 (world) Policy denied DROPPED (TCP Flags: SYN)
+Oct 30 03:59:06.137: demo/api-698975dddc-wjzct:42508 (ID:6748) <> 1.1.1.1:80 (world) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Oct 30 03:59:06.137: demo/api-698975dddc-wjzct:42508 (ID:6748) <> 1.1.1.1:80 (world) Policy denied DROPPED (TCP Flags: SYN)
+Oct 30 03:59:07.160: demo/api-698975dddc-wjzct:42508 (ID:6748) <> 1.1.1.1:80 (world) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Oct 30 03:59:07.160: demo/api-698975dddc-wjzct:42508 (ID:6748) <> 1.1.1.1:80 (world) Policy denied DROPPED (TCP Flags: SYN)
+Oct 30 03:59:08.184: demo/api-698975dddc-wjzct:42508 (ID:6748) <> 1.1.1.1:80 (world) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Oct 30 03:59:08.184: demo/api-698975dddc-wjzct:42508 (ID:6748) <> 1.1.1.1:80 (world) Policy denied DROPPED (TCP Flags: SYN)
+Oct 30 03:59:09.208: demo/api-698975dddc-wjzct:42508 (ID:6748) <> 1.1.1.1:80 (world) policy-verdict:none EGRESS DENIED (TCP Flags: SYN)
+Oct 30 03:59:09.208: demo/api-698975dddc-wjzct:42508 (ID:6748) <> 1.1.1.1:80 (world) Policy denied DROPPED (TCP Flags: SYN)

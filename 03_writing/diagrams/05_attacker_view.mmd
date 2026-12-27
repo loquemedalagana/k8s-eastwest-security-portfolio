@@ -1,0 +1,24 @@
+%% 그림 5 — 4.1 공격자 시점 전후 비교 (evidence/20261101_13-2_portscan_nopolicy.txt, 20261101_13-1_portscan_deny.txt)
+%% 같은 명령: worker 파드에 임시 컨테이너로 nmap -Pn -sS -p 80,443,8080 → auth, api 파드 IP
+%% 색: 빨강 = 노출, 초록 = 차단(보호), 파랑 = 기록
+flowchart TB
+  subgraph before["No policy (stage 0)"]
+    direction LR
+    W1["worker<br/>(compromised)"] -->|"nmap -sS"| R1["auth, api<br/>80 open<br/>443, 8080 closed"]
+  end
+  subgraph after["default-deny + allow list (stage 2)"]
+    direction LR
+    W2["worker<br/>(compromised)"] -.-x|"SYN dropped at egress"| R2["auth, api<br/>all ports filtered"]
+    W2 -->|"every attempt"| H2[("Hubble<br/>DROPPED log")]
+  end
+  before ~~~ after
+  classDef exposed fill:#FCEBEB,stroke:#A32D2D,color:#501313
+  classDef safe fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+  classDef log fill:#E6F1FB,stroke:#185FA5,color:#042C53
+  classDef pod fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  class R1 exposed
+  class R2 safe
+  class H2 log
+  class W1,W2 pod
+  linkStyle 1 stroke:#A32D2D,stroke-width:2px
+  linkStyle 2 stroke:#185FA5

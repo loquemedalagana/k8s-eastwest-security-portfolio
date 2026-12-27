@@ -1,0 +1,30 @@
+# icmp under default-deny  2026-11-01 11:55:59
+## frontend -> auth (TCP 80 허용 경로인데 ICMP)
+PING auth.demo.svc.cluster.local (10.96.106.220): 56 data bytes
+
+--- auth.demo.svc.cluster.local ping statistics ---
+2 packets transmitted, 0 packets received, 100% packet loss
+command terminated with exit code 1
+## frontend -> auth 파드 IP 직접
+PING 10.244.0.160 (10.244.0.160): 56 data bytes
+
+--- 10.244.0.160 ping statistics ---
+2 packets transmitted, 0 packets received, 100% packet loss
+command terminated with exit code 1
+## frontend -> 1.1.1.1
+PING 1.1.1.1 (1.1.1.1): 56 data bytes
+
+--- 1.1.1.1 ping statistics ---
+2 packets transmitted, 0 packets received, 100% packet loss
+command terminated with exit code 1
+## hubble ICMP
+Nov  1 02:56:00.562: demo/frontend-84c7b655d5-whrwd (ID:14281) <> 10.96.106.220 (world) policy-verdict:none EGRESS DENIED (ICMPv4 EchoRequest)
+Nov  1 02:56:00.562: demo/frontend-84c7b655d5-whrwd (ID:14281) <> 10.96.106.220 (world) Policy denied DROPPED (ICMPv4 EchoRequest)
+Nov  1 02:56:02.685: demo/frontend-84c7b655d5-whrwd (ID:14281) <> demo/auth-6d75f7cc7c-4hw26 (ID:63442) policy-verdict:none EGRESS DENIED (ICMPv4 EchoRequest)
+Nov  1 02:56:02.685: demo/frontend-84c7b655d5-whrwd (ID:14281) <> demo/auth-6d75f7cc7c-4hw26 (ID:63442) Policy denied DROPPED (ICMPv4 EchoRequest)
+Nov  1 02:56:03.685: demo/frontend-84c7b655d5-whrwd (ID:14281) <> demo/auth-6d75f7cc7c-4hw26 (ID:63442) policy-verdict:none EGRESS DENIED (ICMPv4 EchoRequest)
+Nov  1 02:56:03.685: demo/frontend-84c7b655d5-whrwd (ID:14281) <> demo/auth-6d75f7cc7c-4hw26 (ID:63442) Policy denied DROPPED (ICMPv4 EchoRequest)
+Nov  1 02:56:05.772: demo/frontend-84c7b655d5-whrwd (ID:14281) <> 1.1.1.1 (world) policy-verdict:none EGRESS DENIED (ICMPv4 EchoRequest)
+Nov  1 02:56:05.772: demo/frontend-84c7b655d5-whrwd (ID:14281) <> 1.1.1.1 (world) Policy denied DROPPED (ICMPv4 EchoRequest)
+Nov  1 02:56:06.772: demo/frontend-84c7b655d5-whrwd (ID:14281) <> 1.1.1.1 (world) policy-verdict:none EGRESS DENIED (ICMPv4 EchoRequest)
+Nov  1 02:56:06.772: demo/frontend-84c7b655d5-whrwd (ID:14281) <> 1.1.1.1 (world) Policy denied DROPPED (ICMPv4 EchoRequest)

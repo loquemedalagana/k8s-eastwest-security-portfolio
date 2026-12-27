@@ -1,0 +1,13 @@
+# [S1·S2·S3 공통 기반] 네임스페이스 default-deny — 들어오는 것도 나가는 것도 전부 거부
+# podSelector: {} → demo 네임스페이스의 모든 Pod에 적용
+# policyTypes 에 Egress 가 있고 egress 규칙이 비어 있으므로 DNS 조회까지 막힌다.
+#   → 이것만 적용하면 서비스 이름으로 아무 데도 못 간다 (의도된 "오차단" 재현 → 30번으로 해결)
+# 표준 NetworkPolicy를 쓴 이유: CNI를 바꿔도 의미가 유지되는 이식성. 집행은 Cilium이 한다.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: 00-default-deny-all
+  namespace: demo
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]

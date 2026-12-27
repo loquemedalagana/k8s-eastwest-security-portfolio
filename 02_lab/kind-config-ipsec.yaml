@@ -1,0 +1,10 @@
+# kind 클러스터 설정 — 14단계(IPsec 확인) 전용 2노드. sec-lab과 별도
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: sec-ipsec
+networking:
+  disableDefaultCNI: true
+  kubeProxyMode: none
+nodes:
+  - role: control-plane
+  - role: worker

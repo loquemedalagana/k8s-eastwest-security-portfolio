@@ -1,0 +1,81 @@
+# 샘플 서비스 4개 — 프론트 1 + 백엔드 여러 개인 MSA를 단순화한 구조 (서비스 수는 실습용으로 정함)
+#   frontend → auth, api
+#   api      → worker
+# 실제 앱이 아니라 nginx:alpine (HTTP 응답 + busybox wget 포함). 네트워크 통제를 보이는 것이 목적.
+# 정책은 Pod의 라벨 app=<name> 으로 대상을 고른다. IP는 어디에도 쓰지 않는다.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: frontend, namespace: demo, labels: { app: frontend, tier: edge } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: frontend } }
+  template:
+    metadata: { labels: { app: frontend, tier: edge } }
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{ containerPort: 80 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: frontend, namespace: demo }
+spec: { selector: { app: frontend }, ports: [{ port: 80, targetPort: 80 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: auth, namespace: demo, labels: { app: auth, tier: core } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: auth } }
+  template:
+    metadata: { labels: { app: auth, tier: core } }
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{ containerPort: 80 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: auth, namespace: demo }
+spec: { selector: { app: auth }, ports: [{ port: 80, targetPort: 80 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: api, namespace: demo, labels: { app: api, tier: core } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: api } }
+  template:
+    metadata: { labels: { app: api, tier: core } }
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{ containerPort: 80 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: api, namespace: demo }
+spec: { selector: { app: api }, ports: [{ port: 80, targetPort: 80 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: worker, namespace: demo, labels: { app: worker, tier: batch } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: worker } }
+  template:
+    metadata: { labels: { app: worker, tier: batch } }
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{ containerPort: 80 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: worker, namespace: demo }
+spec: { selector: { app: worker }, ports: [{ port: 80, targetPort: 80 }] }

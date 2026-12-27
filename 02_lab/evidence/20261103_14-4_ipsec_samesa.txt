@@ -1,0 +1,175 @@
+# 14-4 same SA for different pods on the same node  2026-11-03 21:16:35
+# node CP=172.18.0.3  node WK=172.18.0.2  auth=10.244.1.173(WK)  frontend=10.244.0.162(CP)  other=10.244.0.124(CP)
+
+## 1. SAD — worker 노드의 SA 전체 (키 줄 제외). src/dst 가 노드 IP 인지, SPI·mode 를 본다
+src 172.18.0.3 dst 172.18.0.2
+	proto esp spi 0x00000003 reqid 1 mode tunnel
+	replay-window 0 flag esn
+	mark 0x9edc0d00/0xffff0f00 output-mark 0xd00/0xffffff00
+	lastused 2026-11-03 12:16:28
+	anti-replay esn context:
+	 seq-hi 0x0, seq 0x97, oseq-hi 0x0, oseq 0x0
+	 replay_window 1024, bitmap-length 32
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	 00000000 00000000 00000000 007fffff ffffffff ffffffff ffffffff ffffffff 
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 172.18.0.2 dst 172.18.0.3
+	proto esp spi 0x00000003 reqid 1 mode tunnel
+	replay-window 0 flag esn
+	mark 0x9edc3e00/0xffffff00 output-mark 0xe00/0xffffff00
+	lastused 2026-11-03 12:16:28
+	anti-replay esn context:
+	 seq-hi 0x0, seq 0x0, oseq-hi 0x0, oseq 0x90
+	 replay_window 1024, bitmap-length 32
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 10.244.0.241 dst 10.244.1.101
+	proto esp spi 0x00000003 reqid 1 mode tunnel
+	replay-window 0 flag esn
+	mark 0x9edc0d00/0xffff0f00 output-mark 0xd00/0xffffff00
+	anti-replay esn context:
+	 seq-hi 0x0, seq 0x0, oseq-hi 0x0, oseq 0x0
+	 replay_window 1024, bitmap-length 32
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+src 10.244.1.101 dst 10.244.0.241
+	proto esp spi 0x00000003 reqid 1 mode tunnel
+	replay-window 0 flag esn
+	mark 0x9edc3e00/0xffffff00 output-mark 0xe00/0xffffff00
+	anti-replay esn context:
+	 seq-hi 0x0, seq 0x0, oseq-hi 0x0, oseq 0x0
+	 replay_window 1024, bitmap-length 32
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+	sel src 0.0.0.0/0 dst 0.0.0.0/0 
+
+## 2. SPD — worker 노드의 정책 (어떤 트래픽을 어느 SA 로 보내는가). 키 없음
+src 0.0.0.0/0 dst 0.0.0.0/0 
+	dir out action block priority 100 ptype main 
+	mark 0xe00/0xf00 
+src 0.0.0.0/0 dst 0.0.0.0/0 
+	dir in priority 0 ptype main 
+	tmpl src 0.0.0.0 dst 0.0.0.0
+		proto esp reqid 0 mode tunnel
+		level use 
+src 172.18.0.2/32 dst 172.18.0.3/32 
+	dir out priority 0 ptype main 
+	mark 0x9edc3e00/0xffffff00 
+	tmpl src 172.18.0.2 dst 172.18.0.3
+		proto esp spi 0x00000003 reqid 1 mode tunnel
+src 0.0.0.0/0 dst 0.0.0.0/0 
+	dir fwd priority 2975 ptype main 
+	tmpl src 0.0.0.0 dst 0.0.0.0
+		proto esp reqid 0 mode tunnel
+		level use 
+src 0.0.0.0/0 dst 10.244.0.0/24 
+	dir out priority 0 ptype main 
+	mark 0x9edc3e00/0xffffff00 
+	tmpl src 10.244.1.101 dst 10.244.0.241
+		proto esp spi 0x00000003 reqid 1 mode tunnel
+
+## 3. 캡처 시작 — 노드 링크(worker 로 들어오는 ESP)와 auth 파드 안(평문)을 동시에
+
+## 4. 인바운드 SA 카운터 — 요청 전
+src 172.18.0.3 dst 172.18.0.2
+	proto esp spi 0x00000003(3) reqid 1(0x00000001) mode tunnel
+	replay-window 0 seq 0x00000000 flag esn (0x10000000)
+	 seq-hi 0x0, seq 0x9a, oseq-hi 0x0, oseq 0x0
+	  limit: soft (INF)(bytes), hard (INF)(bytes)
+	  limit: soft (INF)(packets), hard (INF)(packets)
+	lifetime current:
+	  17233(bytes), 154(packets)
+
+## 5. frontend 에서 3회 (21:16:47)
+  frontend req 1 OK
+  frontend req 2 OK
+  frontend req 3 OK
+## 6. 인바운드 SA 카운터 — frontend 뒤
+src 172.18.0.3 dst 172.18.0.2
+	proto esp spi 0x00000003(3) reqid 1(0x00000001) mode tunnel
+	replay-window 0 seq 0x00000000 flag esn (0x10000000)
+	 seq-hi 0x0, seq 0xb4, oseq-hi 0x0, oseq 0x0
+	  limit: soft (INF)(bytes), hard (INF)(bytes)
+	  limit: soft (INF)(packets), hard (INF)(packets)
+	lifetime current:
+	  20283(bytes), 180(packets)
+
+## 7. other 에서 3회 (21:16:50)
+  other req 1 OK
+  other req 2 OK
+  other req 3 OK
+## 8. 인바운드 SA 카운터 — other 뒤
+src 172.18.0.3 dst 172.18.0.2
+	proto esp spi 0x00000003(3) reqid 1(0x00000001) mode tunnel
+	replay-window 0 seq 0x00000000 flag esn (0x10000000)
+	 seq-hi 0x0, seq 0xc8, oseq-hi 0x0, oseq 0x0
+	  limit: soft (INF)(bytes), hard (INF)(bytes)
+	  limit: soft (INF)(packets), hard (INF)(packets)
+	lifetime current:
+	  22611(bytes), 200(packets)
+
+## 9. 노드 링크(worker IN) — ESP 만, 바깥 IP 는 노드끼리, SPI 확인
+12:16:39.623598 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x98), length 136
+12:16:41.928001 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x99), length 136
+12:16:41.929733 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x9a), length 136
+12:16:48.161769 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x9b), length 144
+12:16:48.162039 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x9c), length 136
+12:16:48.162138 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x9d), length 224
+12:16:48.162781 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x9e), length 136
+12:16:48.162863 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0x9f), length 136
+12:16:48.162933 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa0), length 136
+12:16:48.163051 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa1), length 136
+12:16:48.218781 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa2), length 144
+12:16:48.218951 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa3), length 136
+12:16:48.219034 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa4), length 224
+12:16:48.219368 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa5), length 136
+12:16:48.219420 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa6), length 136
+12:16:48.219468 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa7), length 136
+12:16:48.219602 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa8), length 136
+12:16:48.270183 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xa9), length 144
+12:16:48.270468 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xaa), length 136
+12:16:48.270619 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xab), length 224
+12:16:48.272292 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xac), length 136
+12:16:48.272362 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xad), length 136
+12:16:48.272405 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xae), length 136
+12:16:48.272456 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xaf), length 136
+12:16:48.490117 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xb0), length 144
+12:16:48.490204 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xb1), length 136
+12:16:48.490389 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xb2), length 136
+12:16:48.490610 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xb3), length 240
+12:16:48.491066 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xb4), length 136
+12:16:50.438774 IP 172.18.0.3 > 172.18.0.2: ESP(spi=0x00000003,seq=0xb5), length 144
+
+## 10. auth 파드 안 — 평문 SYN 의 출발 IP (frontend=10.244.0.162, other=10.244.0.124)
+12:16:48.161894 IP 10.244.0.162.49008 > 10.244.1.173.80: Flags [S], seq 4287248391, win 65353, options [mss 65353,sackOK,TS val 3308910852 ecr 0,nop,wscale 10], length 0
+12:16:48.161917 IP 10.244.1.173.80 > 10.244.0.162.49008: Flags [S.], seq 738428373, ack 4287248392, win 65341, options [mss 65353,sackOK,TS val 3060979292 ecr 3308910852,nop,wscale 10], length 0
+12:16:48.218864 IP 10.244.0.162.49020 > 10.244.1.173.80: Flags [S], seq 827213376, win 65353, options [mss 65353,sackOK,TS val 4077873212 ecr 0,nop,wscale 10], length 0
+12:16:48.218872 IP 10.244.1.173.80 > 10.244.0.162.49020: Flags [S.], seq 185052758, ack 827213377, win 65341, options [mss 65353,sackOK,TS val 2584485259 ecr 4077873212,nop,wscale 10], length 0
+12:16:48.270237 IP 10.244.0.162.49030 > 10.244.1.173.80: Flags [S], seq 3954784248, win 65353, options [mss 65353,sackOK,TS val 3628042149 ecr 0,nop,wscale 10], length 0
+12:16:48.270245 IP 10.244.1.173.80 > 10.244.0.162.49030: Flags [S.], seq 1120633405, ack 3954784249, win 65341, options [mss 65353,sackOK,TS val 3068689882 ecr 3628042149,nop,wscale 10], length 0
+12:16:50.438938 IP 10.244.0.124.37584 > 10.244.1.173.80: Flags [S], seq 2690561924, win 65353, options [mss 65353,sackOK,TS val 2826078626 ecr 0,nop,wscale 10], length 0
+12:16:50.438963 IP 10.244.1.173.80 > 10.244.0.124.37584: Flags [S.], seq 2877485200, ack 2690561925, win 65341, options [mss 65353,sackOK,TS val 1706014247 ecr 2826078626,nop,wscale 10], length 0
+12:16:50.504789 IP 10.244.0.124.37594 > 10.244.1.173.80: Flags [S], seq 3294904824, win 65353, options [mss 65353,sackOK,TS val 683339863 ecr 0,nop,wscale 10], length 0
+12:16:50.504802 IP 10.244.1.173.80 > 10.244.0.124.37594: Flags [S.], seq 798161622, ack 3294904825, win 65341, options [mss 65353,sackOK,TS val 430744024 ecr 683339863,nop,wscale 10], length 0
+12:16:50.558001 IP 10.244.0.124.37598 > 10.244.1.173.80: Flags [S], seq 2732168904, win 65353, options [mss 65353,sackOK,TS val 395809025 ecr 0,nop,wscale 10], length 0
+12:16:50.558011 IP 10.244.1.173.80 > 10.244.0.124.37598: Flags [S.], seq 2686343481, ack 2732168905, win 65341, options [mss 65353,sackOK,TS val 1305792136 ecr 395809025,nop,wscale 10], length 0
+
+## 11. Hubble(worker 노드 에이전트) — 두 출발 파드의 보안 ID
+Nov  3 12:12:44.585: demo/other:50830 (ID:36047) -> demo/auth:80 (ID:31136) to-endpoint FORWARDED (TCP Flags: SYN)
+Nov  3 12:12:44.637: demo/other:50838 (ID:36047) -> demo/auth:80 (ID:31136) to-endpoint FORWARDED (TCP Flags: SYN)
+Nov  3 12:16:48.161: demo/frontend:49008 (ID:45396) -> demo/auth:80 (ID:31136) to-endpoint FORWARDED (TCP Flags: SYN)
+Nov  3 12:16:48.218: demo/frontend:49020 (ID:45396) -> demo/auth:80 (ID:31136) to-endpoint FORWARDED (TCP Flags: SYN)
+Nov  3 12:16:48.270: demo/frontend:49030 (ID:45396) -> demo/auth:80 (ID:31136) to-endpoint FORWARDED (TCP Flags: SYN)
+Nov  3 12:16:50.439: demo/other:37584 (ID:36047) -> demo/auth:80 (ID:31136) to-endpoint FORWARDED (TCP Flags: SYN)
+Nov  3 12:16:50.504: demo/other:37594 (ID:36047) -> demo/auth:80 (ID:31136) to-endpoint FORWARDED (TCP Flags: SYN)
+Nov  3 12:16:50.558: demo/other:37598 (ID:36047) -> demo/auth:80 (ID:31136) to-endpoint FORWARDED (TCP Flags: SYN)
