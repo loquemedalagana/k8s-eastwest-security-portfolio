@@ -83,7 +83,7 @@
 |---|---|
 | 클러스터 | kind 단일 노드, Kubernetes v1.37.0 (3.3의 IPsec 확인만 별도 2노드 클러스터) |
 | CNI | Cilium 1.20.1 (kube-proxy replacement), Hubble Relay |
-| 서비스 | 네임스페이스 `demo`에 4개 — frontend, auth, api, worker (nginx:alpine) |
+| 서비스 | 네임스페이스 `demo`에 4개: frontend, auth, api, worker (nginx:alpine) |
 | 의도한 호출 관계 | frontend→auth, frontend→api, api→worker 세 경로 |
 | worker | 어디로도 나가지 않는다. S1에서 침해를 가정한 비핵심 서비스 |
 
@@ -192,7 +192,7 @@ S1 = worker 행 전체, S2 = 외부 열 전체, S3 = 각 ✗ 칸이 Hubble `DROP
 
 ## 2.4 의도대로 동작하는지 확인하는 방법 **[로컬 실습 검증]**
 
-**세 가지 증거로 확인한다 — 연결 결과(매트릭스), 플로우 기록(Hubble 판정), 패킷(파드 안 tcpdump). 하나만 보면 원인을 잘못 짚을 수 있다(아래 (3)).** 확인한 항목은 네 가지다.
+**연결 결과(매트릭스), 플로우 기록(Hubble 판정), 패킷(파드 안 tcpdump)의 세 가지 증거로 확인한다. 하나만 보면 원인을 잘못 짚을 수 있다(아래 (3)).** 확인한 항목은 네 가지다.
 
 **(1) 적용 전후 매트릭스 — 기대값과 다른 칸 9개 → 0개.** 정책 없음(단계 0)과 최종(단계 2)을 나란히 둔다.
 
@@ -241,7 +241,7 @@ demo/frontend-…:34766 (ID:23521) -> demo/auth-…:80 (ID:27055) to-endpoint FO
 
 패킷 수준에서도 같은 결론이다. frontend 파드 안 `tcpdump udp port 53`에는 A·AAAA 질의 4개(2.5초 뒤 재전송 포함)만 있다. 응답은 0개다. 이 질의의 출발 포트(질의를 보낸 frontend 쪽 포트 번호)는 59210이다. Hubble에도 같은 시각, 같은 출발 포트의 질의가 `Policy denied DROPPED (UDP)`로 남아 있다. 두 기록이 같은 질의를 가리킨다는 뜻이다(`evidence/20261030_03_deny_only_packet.txt`).
 
-이 사례가 보여주는 것은 두 가지다. 첫째, 매트릭스의 BLOCKED만 보면 원인을 잘못 짚는다 — 플로우 로그로 "무엇이 어디서 드롭(drop)됐는지"를 봐야 한다. 둘째, 가시성과 통제가 같은 도구에 있어야 오차단 원인 확인이 빠르다. 5.2의 오차단 대응 절차(그림 8)는 이 사례를 그대로 따른다.
+이 사례가 보여주는 것은 두 가지다. 첫째, 매트릭스의 BLOCKED만 보면 원인을 잘못 짚으므로, 플로우 로그로 "무엇이 어디서 드롭(drop)됐는지"를 봐야 한다. 둘째, 가시성과 통제가 같은 도구에 있어야 오차단 원인 확인이 빠르다. 5.2의 오차단 대응 절차(그림 8)는 이 사례를 그대로 따른다.
 
 tcpdump의 목적지가 kube-dns 서비스 IP가 아니라 CoreDNS 파드 IP(`10.244.0.202`)였는데, kube-proxy replacement의 socket-LB가 `connect` 시점에 서비스 IP를 백엔드 주소로 바꾸기 때문이다(Cilium 공식 문서 "Socket LoadBalancer Bypass in Pod Namespace"). 패킷 캡처로 정책 판정을 추적할 때 서비스 IP가 아닌 파드 IP를 기준으로 봐야 한다는 뜻이다.
 

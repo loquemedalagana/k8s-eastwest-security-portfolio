@@ -4,22 +4,22 @@
 
 **Cilium + Hubble을 고른 이유는 세 가지다. 보는 것과 막는 것이 같은 식별자를 쓰고, 막기 전에 볼 수 있으며, egress를 IP가 아니라 이름으로 허용할 수 있다.** 가장 가까운 대안은 Calico였고, 결정적 차이는 도메인 기반 egress였다. Calico 오픈소스 문서는 외부 목적지를 IP/CIDR로만 다루고, 도메인 이름 정책은 상용판(Calico Enterprise) 문서에만 있다(3.3). 가장 큰 운영 부담은 CNI 교체 자체다.
 
-**이 설계의 도구를 익숙한 기초 도구로 읽으면 아래와 같다.** 제품 이름이 아니라 "무슨 역할의 도구인가"로 읽기 위한 표다. "다른 점" 칸의 근거는 칸마다 괄호에 적었다 — 실습(해당 절), 공식 문서, 해석, 범위 결정.
+**이 설계의 도구를 익숙한 기초 도구로 읽으면 아래와 같다.** 제품 이름이 아니라 "무슨 역할의 도구인가"로 읽기 위한 표다. "다른 점" 칸의 근거는 실습(해당 절), 공식 문서, 해석, 범위 결정 가운데 무엇인지 칸마다 괄호에 적었다.
 
 | 이 설계에서 | 익숙한 도구로 치면 | 같은 점 | 다른 점 (근거) |
 |---|---|---|---|
 | NetworkPolicy (2.3) | 방화벽 **규칙표** | 출발·도착·포트로 허용을 쓴다 | IP 대신 라벨(실습 2.3). 허용만 있고 순서 없음(공식 문서, 2.3) |
-| Cilium 에이전트 (eBPF) | 방화벽 **엔진** — 리눅스에서 iptables/netfilter가 하던 자리 | 패킷 필터링(L3/L4) + 상태 기반 검사 — 첫 SYN만 판정, 응답은 자동 통과(실습 2.4 (2)) | 판정은 에이전트가 관리하는 커널 eBPF 프로그램이 한다(공식 문서 Component Overview). 노드 iptables에는 서비스 변환 규칙이 없었다(실습 2.4 (3)) |
-| Hubble | 방화벽 **로그** — iptables `-j LOG`에 해당 | 판정마다 누가·누구에게·어느 포트·허용/차단이 남는다 | IP와 함께 파드 이름·보안 ID가 찍힌다(실습 2.4 (2)). **IDS가 아니다** — 패킷 내용을 검사하지 않고 판정 기록만 남긴다(해석) |
+| Cilium 에이전트 (eBPF) | 방화벽 **엔진** — 리눅스에서 iptables/netfilter가 하던 자리 | 패킷 필터링(L3/L4) + 상태 기반 검사: 첫 SYN만 판정, 응답은 자동 통과(실습 2.4 (2)) | 판정은 에이전트가 관리하는 커널 eBPF 프로그램이 한다(공식 문서 Component Overview). 노드 iptables에는 서비스 변환 규칙이 없었다(실습 2.4 (3)) |
+| Hubble | 방화벽 **로그** — iptables `-j LOG`에 해당 | 판정마다 누가·누구에게·어느 포트·허용/차단이 남는다 | IP와 함께 파드 이름·보안 ID가 찍힌다(실습 2.4 (2)). **IDS가 아니다.** 패킷 내용을 검사하지 않고 판정 기록만 남긴다(해석) |
 | Policy Audit Mode (2.2) | IDS 모드 — **탐지만 하고 막지 않는다** | "막혔을 연결"을 먼저 본다 | 끄면 같은 규칙이 IPS처럼 그대로 막는다(실습 2.4 (2)). 도입 전 관찰 전용이며 운영 권장 아님(공식 문서, 2.2) |
 | FQDN 정책의 DNS 프록시 (3.2) | 애플리케이션 게이트웨이(프록시형 방화벽) | 내용(DNS 질의)을 읽는다(실습 3.2) | 내용을 읽는 것은 DNS 한 종류뿐이다(실습 3.2). HTTP 등 다른 L7은 이 문서의 범위 밖(범위 결정, 1.6) |
 | kube-proxy 대체 (socket-LB) | NAT(DNAT) — 서비스 IP를 실제 파드 IP로 바꾸는 자리 | 목적지 주소 변환 | iptables nat 테이블이 아니라 소켓 연결 시점에 바꾼다(공식 문서, 2.4 (3)). 패킷 캡처에 서비스 IP가 보이지 않는다(실습 2.4 (3)) |
 | IPsec 투명 암호화 (3.3) | 터널 모드 IPsec VPN — 게이트웨이 사이 구간 보호 | ESP, 방향별 SA, SPI, 재전송 공격 방지 창(실습 3.3) | 게이트웨이 대신 노드가 종단이다. IKE 협상 없이 Secret의 사전 공유 키를 쓴다(실습 3.3, 공식 문서). 기밀성 통제라 접근통제를 대신하지 않는다(실습 3.3) |
-| Calico (3.3) | 같은 역할의 다른 제품. 엔진은 iptables가 기본, eBPF 선택 가능(공식 문서 eBPF use cases) | 규칙표(NetworkPolicy)는 같은 것을 쓴다 | 오픈소스 문서는 외부 목적지를 IP/CIDR로만 다루고, 도메인 기반 정책은 상용판 문서에 있다 — 선택하지 않은 이유(공식 문서, 3.3. Calico는 실습하지 않았다) |
+| Calico (3.3) | 같은 역할의 다른 제품. 엔진은 iptables가 기본, eBPF 선택 가능(공식 문서 eBPF use cases) | 규칙표(NetworkPolicy)는 같은 것을 쓴다 | 오픈소스 문서는 외부 목적지를 IP/CIDR로만 다루고, 도메인 기반 정책은 상용판 문서에 있다. 선택하지 않은 이유다(공식 문서, 3.3. Calico는 실습하지 않았다) |
 
 ## 3.1 왜 이 기준으로 평가하는가
 
-**평가 기준은 1장에서 나온다.** 1.5의 가용성 요건 — (a) 집행 전에 무엇이 막힐지 볼 수 있는가, (b) 단계적으로 적용할 수 있는가, (c) 되돌릴 수 있는가 — 와 1.3의 판단("같은 도구에서 같은 식별자로 보고 막는다")에서 여섯 기준을 뽑았다.
+**평가 기준은 1장에서 나온다.** 1.5의 가용성 요건은 (a) 집행 전에 무엇이 막힐지 볼 수 있는가, (b) 단계적으로 적용할 수 있는가, (c) 되돌릴 수 있는가의 세 가지다. 이 요건과 1.3의 판단("같은 도구에서 같은 식별자로 보고 막는다")에서 여섯 기준을 뽑았다.
 
 | 기준 | 왜 이 기준인가 |
 |---|---|
@@ -102,8 +102,8 @@ demo/worker-…:55414 (ID:12279) <> demo/auth-…:80 (ID:27055) Policy denied DR
 
   운영에서 더 중요한 문제는 **증적 공백**(감사 때 제시할 기록이 비는 구간)이다. Hubble이 멈춘 동안의 플로우는 남지 않는다. 조회 경로 전체도 Relay 하나에 의존한다. 그래서 플로우 로그를 노드 밖으로 내보낸다(Hubble Exporter → 중앙 수집). 수집이 끊기면 알람이 울리게 한다 → 5.3·5.5.
 - **단일 노드 실습의 한계.** 실습은 kind 단일 노드(Cilium 1.20.1)다. 2노드는 3.3의 IPsec 확인(14단계)에만 썼다. 노드 간 정책 반영, 정책·플로우가 많을 때의 부하는 확인하지 않았다. 4.2에서 측정 방법만 제안한다.
-- **운영 학습 비용.** 보안 ID, 정책 판정, eBPF는 플랫폼 팀에도 새롭다. 1.5의 조직 제약대로, 5장의 단계적 적용 기간은 학습 기간이기도 하다. 작은 예로, kube-proxy 대체 모드에서는 서비스 IP → 파드 IP 변환이 소켓 수준에서 일어나므로 기본 설정에서는 파드 안에서 패킷을 잡으면 서비스 IP가 보이지 않는다(실습 2.4 (3) — 노드 iptables에 서비스 규칙 없음까지 확인, 공식 문서 kubeproxy-free의 socket-LB). 익숙한 디버깅 방법이 그대로 통하지 않아 Hubble에 더 의존하게 된다.
+- **운영 학습 비용.** 보안 ID, 정책 판정, eBPF는 플랫폼 팀에도 새롭다. 1.5의 조직 제약대로, 5장의 단계적 적용 기간은 학습 기간이기도 하다. 작은 예로, kube-proxy 대체 모드에서는 서비스 IP → 파드 IP 변환이 소켓 수준에서 일어나므로 기본 설정에서는 파드 안에서 패킷을 잡으면 서비스 IP가 보이지 않는다(실습 2.4 (3): 노드 iptables에 서비스 규칙 없음까지 확인, 공식 문서 kubeproxy-free의 socket-LB). 익숙한 디버깅 방법이 그대로 통하지 않아 Hubble에 더 의존하게 된다.
 
 이 장에서 문서나 실습으로 확인하지 못한 것(Hubble 서버 자체의 장애 영향, Cluster Mesh, Calico Whisker의 운영 성숙도, 최소 커널 버전, FQDN 파드 DNS 프록시의 재시작 중 영향 등)은 4.4 목록에 있다.
 
-**출처** (10/28·10/30·11/3 확인) — Cilium 공식 문서(docs.cilium.io, 1.20): Introduction to Cilium & Hubble, Component Overview, Identity-Based, Upgrade Guide(Upgrade Impact), Creating Policies from Verdicts(Policy Audit Mode), Configuring Hubble exporter, Kubernetes without kube-proxy(socket-LB), DNS-based policies, Transparent Encryption·IPsec Transparent Encryption(per-tunnel keys는 v1.16.2 원본). 실습 evidence: `02_lab/evidence/20261030_*.txt`, `20261103_14_*.txt`. Calico: Tigera 문서(docs.tigera.io) "Stage, preview impacts, and enforce policy"(오픈소스 3.33), "DNS policy"(Calico Enterprise), "Use external IPs or networks rules in policy"(오픈소스), "eBPF use cases"(오픈소스, 11/2 확인 — 표준 데이터 플레인은 iptables 기반, eBPF는 대안).
+**출처** (10/28·10/30·11/3 확인) — Cilium 공식 문서(docs.cilium.io, 1.20): Introduction to Cilium & Hubble, Component Overview, Identity-Based, Upgrade Guide(Upgrade Impact), Creating Policies from Verdicts(Policy Audit Mode), Configuring Hubble exporter, Kubernetes without kube-proxy(socket-LB), DNS-based policies, Transparent Encryption·IPsec Transparent Encryption(per-tunnel keys는 v1.16.2 원본). 실습 evidence: `02_lab/evidence/20261030_*.txt`, `20261103_14_*.txt`. Calico: Tigera 문서(docs.tigera.io) "Stage, preview impacts, and enforce policy"(오픈소스 3.33), "DNS policy"(Calico Enterprise), "Use external IPs or networks rules in policy"(오픈소스), "eBPF use cases"(오픈소스, 11/2 확인: 표준 데이터 플레인은 iptables 기반, eBPF는 대안).
