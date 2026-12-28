@@ -11,13 +11,14 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 CHAPTERS=(00_summary 01_problem 02_method 03_tools 04_verification 05_ops 06_appendix)
 NAME="김승원_K8s_EastWest_네트워크통제_포트폴리오"
+REPO="github.com/loquemedalagana/k8s-eastwest-security-portfolio"   # 표지(cover.html)의 {{REPO}} 자리에 들어간다
 
 build_html() {
   mkdir -p "$B"
-  python3 - "$W" "$T/portfolio.md" "${CHAPTERS[@]}" <<'PY'
+  python3 - "$W" "$T/portfolio.md" "$REPO" "${CHAPTERS[@]}" <<'PY'
 import sys, re
-w, out, *chs = sys.argv[1:]
-parts = [open("cover.html", encoding="utf-8").read(), "\n\n"]
+w, out, repo, *chs = sys.argv[1:]
+parts = [open("cover.html", encoding="utf-8").read().replace("{{REPO}}", repo), "\n\n"]
 for i, c in enumerate(chs):
     s = open(f"{w}/{c}.md", encoding="utf-8").read()
     if i: parts.append('\n\n<div class="pagebreak"></div>\n\n')
