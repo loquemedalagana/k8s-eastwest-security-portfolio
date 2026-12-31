@@ -1,22 +1,28 @@
+%%{init: {"htmlLabels": false, "flowchart": {"wrappingWidth": 600, "rankSpacing": 40}, "themeCSS": ".edgeLabel rect, .edgeLabel .background, .labelBkg { fill: #FFFFFF !important; opacity: 1 !important; }"}}%%
 %% 그림 2 — 2.1 구조도 — 결정(Git, PDP) / 전달(K8s API) / 집행(노드별 cilium-agent + 내장 hubble-server) / 조회·수집(hubble-relay → central log)
 %% 10/30 수정: Hubble server는 에이전트 내장(Component Overview)이므로 집행 구역 안에 둠. K8s API는 집행 지점이 아니라 전달.
 %% 점선 = 관찰 결과(AUDITED/DROPPED)가 정책 수정 PR로 되돌아가는 경로 (2.2 단계 모델, 5.2 오차단 대응)
 %% 10/31 LR→TB (가로 7.7:1 → 세로 쌓기). 노드 8개 이하
+%% 12/28 화살표가 영역 제목을 가려서, 영역 사이 화살표를 안쪽 노드 대신 영역 테두리에 연결하고 영역 안은 가로로 배치. 색은 그림 3~7과 같은 체계
+%%   영역 사이 연결의 실제 양 끝: PR gate → K8s API → cilium-agent, hubble-server → hubble-relay → PR gate
+%%   subgraph 선언 순서(observe → node → decide)를 바꾸면 결정 영역이 맨 위에 오지 않는다
 flowchart TB
-  subgraph decide[Decision - Git repo, PDP]
+  subgraph observe["Query / collect"]
     direction LR
-    P[policy YAML] --> CI[PR gate]
+    REL["hubble-relay"]:::pod --> LOG["central log / SIEM<br/>proposed"]:::pod
   end
-  API[K8s API - distribute]
-  subgraph node[Each node - Enforcement, PEP]
+  subgraph node["Each node - Enforcement, PEP"]
     direction LR
-    CA[cilium-agent / eBPF] --- HS[hubble-server, embedded]
+    CA["cilium-agent / eBPF"]:::core --- HS["hubble-server<br/>embedded"]:::core
   end
-  subgraph observe[Query / collect]
+  API["K8s API - distribute"]:::pod
+  subgraph decide["Decision - Git repo, PDP"]
     direction LR
-    REL[hubble-relay] --> LOG[central log / SIEM - proposed]
+    P["policy YAML"]:::pod --> CI["PR gate"]:::core
   end
-  CI -->|apply| API
-  API --> CA
-  HS --> REL
-  REL -.->|AUDITED / DROPPED flows| CI
+  decide -->|apply| API
+  API --> node
+  node -->|flow records| observe
+  observe -.->|AUDITED / DROPPED flows| decide
+  classDef pod fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef core fill:#E6F1FB,stroke:#185FA5,color:#042C53

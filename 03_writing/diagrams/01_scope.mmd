@@ -1,21 +1,26 @@
+%%{init: {"layout": "dagre", "htmlLabels": false, "flowchart": {"wrappingWidth": 600, "rankSpacing": 32, "nodeSpacing": 60, "curve": "basis"}, "themeCSS": ".edgeLabel rect, .edgeLabel .background, .labelBkg { fill: #FFFFFF !important; opacity: 1 !important; }"}}%%
 %% 그림 1 — 1.1 하이브리드 가정 + 1.6 범위 — 같은 정책 정의가 두 클러스터에 적용되는 그림
 %% 실선 = 이 문서의 범위(클러스터 안 E-W, egress, 동일 매니페스트 적용), 점선 = 1.6 제외(VM 구간, North-South, 클러스터 간 연동)
 %% 노드 6개. 한글 설명은 캡션으로. 10/31 LR→TB (가로 5:1 → 세로 쌓기, A4 세로 PDF 대응)
-flowchart TB
-  REPO[policy repo - same manifests]
-  EDGE[perimeter FW / WAF]
-  subgraph onprem[On-prem DC]
-    K1[k8s cluster A]
-    VM[VM workloads]
+%% 12/28 TB→LR: 위에서 들어오는 화살표가 영역 제목(On-prem DC, Public cloud)을 가려서 옆에서 들어오게 바꿈. 색은 그림 3~7과 같은 체계
+%% 첫 줄 init: mmdc 12 기본 배치는 가로로 너무 길어져 layout=dagre 로 고정. 전용 회선을 한 칸 길게(<-..->) 두어 Public cloud 제목을 피한다
+flowchart LR
+  REPO["policy repo<br/>same manifests"]:::pod
+  EDGE["perimeter<br/>FW / WAF"]:::out
+  subgraph onprem["On-prem DC"]
+    K1["k8s cluster A"]:::core
+    VM["VM workloads"]:::out
   end
-  subgraph cloud[Public cloud]
-    K2[k8s cluster B]
+  subgraph cloud["Public cloud"]
+    K2["k8s cluster B"]:::core
   end
   REPO -->|apply| K1
   REPO -->|apply| K2
   EDGE -.-> K1
   EDGE -.-> K2
-  K1 <-.->|dedicated line| K2
+  K1 <-..->|dedicated line| K2
   K1 -.-> VM
-  classDef out stroke-dasharray: 5 5,color:#777,stroke:#999
-  class VM,EDGE out
+  classDef pod fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef core fill:#E6F1FB,stroke:#185FA5,color:#042C53
+  classDef out fill:#FFFFFF,stroke:#888780,color:#5F5E5A,stroke-dasharray:5 5
+  linkStyle 0,1 stroke:#185FA5,stroke-width:2px
