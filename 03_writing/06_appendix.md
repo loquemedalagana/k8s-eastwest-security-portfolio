@@ -2,7 +2,7 @@
 
 ## A. 프로젝트 구성
 
-이 프로젝트는 본문(0~5장 + 부록), 로컬 실습 코드(`02_lab/`), 다이어그램 소스(`03_writing/diagrams/`), 문서 빌드 스크립트(`04_build/`)로 구성되어 있다. 실습을 재현하려면 `02_lab/README.md`부터 본다. 전체 파일은 공개 저장소(<https://github.com/loquemedalagana/k8s-eastwest-security-portfolio>)에서 확인할 수 있다. 실습과 설계는 김승원이, 법규 부분(1.5, 5.5)은 박강혁이 맡았다.
+이 프로젝트는 본문(0~5장 + 부록), 로컬 실습 코드(`02_lab/`), 다이어그램 소스(`03_writing/diagrams/`), 문서 빌드 스크립트(`04_build/`)로 구성되어 있다. 실습을 재현하려면 `02_lab/README.md`부터 본다. 전체 파일은 공개 저장소(<https://github.com/loquemedalagana/k8s-eastwest-security-portfolio>)에서 확인할 수 있다. 실습과 설계는 김승원이, 컴플라이언스 부분(1.5, 5.5)은 박강혁이 맡았다.
 
 ```
 k8s-eastwest-security-portfolio/

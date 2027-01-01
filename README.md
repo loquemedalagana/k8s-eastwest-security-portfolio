@@ -12,7 +12,7 @@
 
 ## 역할과 AI 도구 사용
 - **[김승원](https://github.com/loquemedalagana):** 실습 범위와 검사 항목 결정, 클러스터 구성, 공격·차단 실험 실행, 결과 확인
-- **[박강혁](https://github.com/ParkGangHyeok):** ISMS-P 매핑, 본문의 법규 부분
+- **[박강혁](https://github.com/ParkGangHyeok):** 컴플라이언스 매핑, 본문의 법규 부분
 - **AI 도구:** 스크립트와 문서 초안은 Claude Code로 작성
 
 ## 디렉터리 구조
