@@ -63,7 +63,7 @@ k8s-eastwest-security-portfolio/
 | 11 | `20261101_11_fqdn_revert.txt` | FQDN 정책 삭제 후 새 연결 차단 | 4.4 |
 | 12 | `20261101_12_icmp.txt` | ICMP 전부 차단, 서비스 IP는 `(world)` | 4.4, 2.4 (3) |
 | 13 | `20261101_13_iptables_nat.txt` | kube-proxy·`KUBE-SERVICES` 없음, 변환 표는 Cilium | 2.4 (3), 3.4 |
-| 13-1, 13-2 | `20261101_13-1_portscan_deny.txt`, `_13-2_portscan_nopolicy.txt` | 같은 SYN 스캔 — 정책 적용 전 포트 `filtered` / 정책 없음 80 `open`, 443·8080 `closed` | 4.1, 5.2, 그림 5 |
+| 13-1, 13-2 | `20261101_13-1_portscan_deny.txt`, `_13-2_portscan_nopolicy.txt` | 같은 SYN 스캔 — 정책 적용 시 모든 포트 `filtered` / 정책 없음 80 `open`, 443·8080 `closed` | 4.1, 5.2, 그림 5 |
 | 14 | `20261103_14_ipsec_setup.txt`, `_14_ipsec_wire.txt`, `_14_ipsec_direction.txt`, `_14_ipsec_policy.txt` | 2노드 IPsec — SA `esp ... mode tunnel`, 노드에서 나가는 패킷은 ESP만, IKE(500·4500) 0건, 파드 안 평문, 암호화 상태에서도 default-deny `DROPPED` | 3.3, 4.4, 그림 4 |
 | 14-4 | `20261103_14-4_ipsec_samesa.txt` | 같은 노드의 두 파드(frontend·other) 요청이 같은 SA(SPI 3)로 암호화 — SA 패킷 수 154→180→200, Hubble 보안 ID는 서로 다름(45396·36047) | 3.3, 그림 4 |
 | 15 | `20261103_15_redirect.txt` | 클러스터 밖 맥에서 `curl -sI http://1.1.1.1` — `301`, `Location: https://1.1.1.1/` (외부 열 443 플로우의 해석 근거, 파드 안 캡처 아님) | 2.4 |
